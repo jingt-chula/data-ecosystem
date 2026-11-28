@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>5602107 Week 05 — SQL Aggregation and Business Metrics</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      chtml: { scale: 1.0, displayAlign: 'center' },
+      startup: { pageReady: () => MathJax.startup.defaultPageReady() }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+:root {
+  --bg-canvas: #f5f5f7;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-strong: rgba(255, 255, 255, 0.97);
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #515154;
+  --accent-blue: #0071e3;
+  --accent-blue-soft: rgba(0, 113, 227, 0.10);
+  --success: #28cd41;
+  --success-text: #167c27;
+  --success-soft: rgba(40, 205, 65, 0.13);
+  --danger: #ff3b30;
+  --danger-text: #b91c1c;
+  --danger-soft: rgba(255, 59, 48, 0.12);
+  --warning: #ff9500;
+  --warning-text: #9a5b00;
+  --warning-soft: rgba(255, 149, 0, 0.14);
+  --border-hairline: 1px solid rgba(0, 0, 0, 0.09);
+  --shadow-ambient: 0 18px 44px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.04);
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --radius-xl: 22px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100%;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(circle at 82% 18%, rgba(0, 113, 227, 0.08), transparent 45%),
+                    radial-gradient(circle at 12% 85%, rgba(40, 205, 65, 0.06), transparent 45%);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  overflow-x: hidden;
+  font-size: 16px;
+}
+
+/* Strict Inline MathJax Fix */
+mjx-container:not([display="true"]),
+mjx-container[jax="CHTML"]:not([display="true"]),
+mjx-container[jax="SVG"]:not([display="true"]) {
+  display: inline-block !important;
+  width: auto !important;
+  margin: 0 1px !important;
+  vertical-align: middle;
+}
+mjx-container[display="true"] {
+  display: block !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.45em 0 !important;
+}
+.math-nowrap { white-space: nowrap; display: inline-block; }
+
+/* Top Bar & Segmented Navigation */
+.top-bar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 18px;
+  background: var(--bg-glass-strong); backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: var(--border-hairline);
+}
+.nav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.portal-link {
+  text-decoration: none; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+  color: var(--ink-secondary); background: rgba(0, 0, 0, 0.05); padding: 6px 12px; border-radius: 999px;
+}
+.portal-link:hover { color: var(--accent-blue); background: var(--accent-blue-soft); }
+
+.segmented-tabs {
+  display: inline-flex; background: rgba(0, 0, 0, 0.06); padding: 4px; border-radius: 999px; gap: 4px;
+}
+.tab-btn {
+  border: none; background: transparent; color: var(--ink-secondary);
+  padding: 7px 15px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-btn.active { background: #ffffff; color: var(--ink-primary); box-shadow: var(--shadow-card); }
+
+.hud-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #ffffff; border: var(--border-hairline); border-radius: 999px;
+  padding: 5px 11px 5px 12px; box-shadow: var(--shadow-card);
+  font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-secondary);
+}
+.hud-score-badge {
+  background: var(--accent-blue-soft); color: var(--accent-blue);
+  font-weight: 700; padding: 2px 8px; border-radius: 999px;
+}
+.hud-btn {
+  background: var(--ink-primary); color: #fff; border: none; border-radius: 999px;
+  padding: 5px 11px; font-family: var(--font-display); font-weight: 600; font-size: 0.74rem; cursor: pointer;
+}
+
+/* Instructor Live Edit Mode (?edit=1 only) */
+.instructor-only { display: none !important; }
+body.instructor-edit-enabled .instructor-only { display: inline-flex !important; }
+[data-editable].editing-active {
+  outline: 2px dashed var(--accent-blue); background: rgba(0, 113, 227, 0.05); border-radius: 6px; padding: 2px 6px;
+}
+
+/* Main Stage & Glass Cards */
+.stage-container {
+  position: relative; z-index: 10; width: 100%; max-width: 1140px;
+  margin: 0 auto; padding: 24px 16px 76px 16px;
+}
+.tab-panel { display: none; width: 100%; }
+.tab-panel.active { display: block; animation: fadeIn 0.24s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.glass-card {
+  background: var(--bg-glass); backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: var(--border-hairline); border-radius: var(--radius-xl);
+  padding: 1.5rem; box-shadow: var(--shadow-ambient); width: 100%;
+  margin-bottom: 1.25rem; overflow: hidden;
+}
+@media (min-width: 860px) {
+  .glass-card { padding: 2.25rem 2.5rem; }
+  .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .play-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+}
+@media (max-width: 859px) {
+  .split-grid, .tri-grid, .play-controls { display: flex; flex-direction: column; gap: 0.9rem; }
+}
+
+.eyebrow {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-blue);
+  background: var(--accent-blue-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 0.65rem;
+}
+h1 { font-size: 1.78rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 0.5rem 0; }
+h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 0.5rem 0; }
+h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; margin: 0 0 0.45rem 0; }
+p { color: var(--ink-secondary); line-height: 1.6; margin: 0 0 0.85rem 0; font-size: 0.98rem; }
+
+.subpill-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 1.1rem 0 1.35rem 0; }
+.subpill-btn {
+  border: var(--border-hairline); background: #ffffff; color: var(--ink-secondary);
+  padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.subpill-btn.active { background: var(--accent-blue); color: #ffffff; border-color: var(--accent-blue); }
+
+.formula-box {
+  background: #ffffff; border: var(--border-hairline); border-radius: var(--radius-md);
+  padding: 1rem 1.15rem; margin: 0.85rem 0; overflow-x: auto; box-shadow: var(--shadow-card);
+}
+
+.week5-note {
+  border-inline-start: 3px solid #1260ac;
+  padding: 0.75rem 1rem;
+  background: #eef5fc;
+  border-radius: 0 8px 8px 0;
+  margin-block: 1rem;
+}
+.week5-note summary { cursor: pointer; font-weight: 650; color: var(--ink-primary); }
+
+ul.scannable-list, ol.scannable-list {
+  margin: 0.75rem 0 1.1rem 0;
+  padding-left: 1.25rem;
+}
+ul.scannable-list li, ol.scannable-list li {
+  margin-block: 0.65rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+.key-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  padding: 1px 7px;
+  border-radius: 6px;
+  margin-right: 4px;
+}
+
+/* Flow Steps */
+.flow-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.85rem 0 1.1rem 0;
+}
+.flow-list li {
+  background: #ffffff;
+  border: var(--border-hairline);
+  border-top: 3px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+.flow-list span { display: block; color: var(--ink-secondary); font-size: 0.86rem; margin-top: 0.3rem; }
+
+/* Tables & Code */
+.clean-table-wrap { width: 100%; overflow-x: auto; border-radius: var(--radius-md); border: var(--border-hairline); background: #ffffff; margin: 0.85rem 0; }
+table.clean-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+table.clean-table th {
+  background: rgba(0, 113, 227, 0.06); color: var(--ink-primary); font-weight: 700;
+  padding: 10px 12px; border-bottom: var(--border-hairline); font-family: var(--font-mono); font-size: 0.78rem;
+}
+table.clean-table td {
+  padding: 9px 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); color: var(--ink-secondary); vertical-align: top;
+}
+table.clean-table tr:last-child td { border-bottom: none; }
+
+pre.week5-sql {
+  margin: 0.65rem 0;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  tab-size: 2;
+}
+code { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { color: #005ebd; }
+.kw { color: #93ccff; font-weight: 700; }
+.lit { color: #ffd18f; }
+
+/* Controls & Inputs */
+.play-controls label { display: grid; gap: 0.35rem; align-content: start; font-weight: 650; font-size: 0.88rem; color: var(--ink-primary); min-width: 0; }
+select, .apple-input {
+  width: 100%; min-width: 0; padding: 10px 12px; margin: 5px 0 10px 0; background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.16); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: 0.86rem; color: var(--ink-primary);
+}
+.sql-editor {
+  width: 100%; min-height: 132px; padding: 12px 14px; border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 0, 0, 0.16); background: #1d1d1f; color: #f5f5f7;
+  font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5; resize: vertical;
+}
+.primary-btn {
+  width: 100%; padding: 12px 18px; background: var(--accent-blue); color: #ffffff;
+  border: none; border-radius: var(--radius-md); font-weight: 600; font-size: 0.92rem; cursor: pointer;
+}
+.secondary-btn {
+  width: 100%; padding: 10px 14px; background: #ffffff; color: var(--ink-primary);
+  border: 1px solid rgba(0, 0, 0, 0.15); border-radius: var(--radius-sm);
+  font-weight: 600; font-size: 0.84rem; cursor: pointer; margin-top: 8px;
+}
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.preset-chip {
+  border: 1px solid rgba(0, 113, 227, 0.25); background: #ffffff; color: var(--accent-blue);
+  padding: 5px 11px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; cursor: pointer;
+}
+.preset-chip:hover { background: var(--accent-blue); color: #ffffff; }
+
+/* Bar Chart */
+.chart { display: grid; gap: 0.75rem; margin: 0.75rem 0 1.1rem 0; }
+.bar-label { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 650; font-size: 0.88rem; margin-bottom: 0.25rem; }
+.bar-track { height: 0.95rem; border-radius: 999px; background: rgba(0, 113, 227, 0.10); overflow: hidden; }
+.bar { display: block; height: 100%; border-radius: 999px; background: var(--accent-blue); transition: width 0.2s ease; }
+.result { font-weight: 700; color: var(--ink-primary); margin: 0.85rem 0; }
+
+.stat-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.stat-pill {
+  background: #ffffff; border: var(--border-hairline); border-radius: var(--radius-md);
+  padding: 8px 14px; box-shadow: var(--shadow-card); flex: 1 1 130px;
+}
+.stat-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-secondary); text-transform: uppercase; }
+.stat-val { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 700; color: var(--accent-blue); margin-top: 2px; }
+
+/* Quiz Options & Feedback */
+.mcq-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+.mcq-btn {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 0.9rem 1rem;
+  background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: var(--radius-md);
+  color: var(--ink-primary); font-size: 0.94rem; line-height: 1.45; text-align: left; cursor: pointer;
+}
+.mcq-btn:hover { border-color: var(--accent-blue); }
+.mcq-btn.correct { border-color: var(--success); background: var(--success-soft); }
+.mcq-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
+.mcq-badge {
+  flex-shrink: 0; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+  color: var(--accent-blue); background: var(--accent-blue-soft); padding: 3px 8px; border-radius: 6px;
+}
+.verdict-text { margin-top: 0.7rem; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; min-height: 1.2em; }
+.concept-pointer { margin-top: 0.35rem; font-size: 0.86rem; color: var(--ink-secondary); min-height: 1.2em; }
+
+.split-grid > *, .tri-grid > * { min-width: 0; }
+a { color: #005ebd; }
+:focus-visible { outline: 3px solid #005ebd; outline-offset: 3px; }
+
+@media print {
+  .top-bar, .no-print { display: none !important; }
+  body { background: #ffffff !important; background-image: none !important; }
+  .stage-container { padding: 0 !important; }
+  .tab-panel { display: none !important; }
+  #panel-quiz { display: block !important; }
+  #panel-quiz > .glass-card:first-child, #quiz-questions-container { display: none !important; }
+  .glass-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+}
+  </style>
+</head>
+<body>
+  <script type="application/json" id="week-content-data">
+{
+  "weekId": "WEEK_05",
+  "weekNumber": 5,
+  "courseCode": "5602107",
+  "courseTitle": "Data Ecosystem and Algorithmic Thinking",
+  "orders": [
+    { "order_id": "ORD-501", "order_date": "2024-12-05", "channel": "Web", "status": "paid", "amount_thb": 900 },
+    { "order_id": "ORD-502", "order_date": "2024-12-05", "channel": "Marketplace", "status": "paid", "amount_thb": 800 },
+    { "order_id": "ORD-503", "order_date": "2024-12-05", "channel": "Pop-up", "status": "paid", "amount_thb": 1100 },
+    { "order_id": "ORD-504", "order_date": "2024-12-05", "channel": "Web", "status": "pending", "amount_thb": 1400 },
+    { "order_id": "ORD-505", "order_date": "2024-12-05", "channel": "Marketplace", "status": "cancelled", "amount_thb": 1600 },
+    { "order_id": "ORD-506", "order_date": "2024-12-06", "channel": "Web", "status": "paid", "amount_thb": 600 },
+    { "order_id": "ORD-507", "order_date": "2024-12-06", "channel": "Marketplace", "status": "paid", "amount_thb": 700 },
+    { "order_id": "ORD-508", "order_date": "2024-12-06", "channel": "Pop-up", "status": "paid", "amount_thb": 400 },
+    { "order_id": "ORD-509", "order_date": "2024-12-06", "channel": "Web", "status": "paid", "amount_thb": null },
+    { "order_id": "ORD-510", "order_date": "2024-12-07", "channel": "Web", "status": "paid", "amount_thb": 300 },
+    { "order_id": "ORD-511", "order_date": "2024-12-07", "channel": "Marketplace", "status": "paid", "amount_thb": 500 },
+    { "order_id": "ORD-512", "order_date": "2024-12-07", "channel": "Pop-up", "status": "pending", "amount_thb": 700 }
+  ],
+  "setup": "WITH orders (order_id, order_date, channel, status, amount_thb) AS (\n  VALUES\n    ('ORD-501', '2024-12-05', 'Web', 'paid', 900),\n    ('ORD-502', '2024-12-05', 'Marketplace', 'paid', 800),\n    ('ORD-503', '2024-12-05', 'Pop-up', 'paid', 1100),\n    ('ORD-504', '2024-12-05', 'Web', 'pending', 1400),\n    ('ORD-505', '2024-12-05', 'Marketplace', 'cancelled', 1600),\n    ('ORD-506', '2024-12-06', 'Web', 'paid', 600),\n    ('ORD-507', '2024-12-06', 'Marketplace', 'paid', 700),\n    ('ORD-508', '2024-12-06', 'Pop-up', 'paid', 400),\n    ('ORD-509', '2024-12-06', 'Web', 'paid', NULL),\n    ('ORD-510', '2024-12-07', 'Web', 'paid', 300),\n    ('ORD-511', '2024-12-07', 'Marketplace', 'paid', 500),\n    ('ORD-512', '2024-12-07', 'Pop-up', 'pending', 700)\n)",
+  "labQueries": [
+    {
+      "title": "Count all source orders on 5 December",
+      "sql": "SELECT COUNT(*) AS source_orders\nFROM orders\nWHERE order_date = '2024-12-05';"
+    },
+    {
+      "title": "Reconcile the paid count with Excel",
+      "sql": "SELECT COUNT(*) AS paid_orders,\n       COUNT(amount_thb) AS amounts_known\nFROM orders\nWHERE status = 'paid';"
+    },
+    {
+      "title": "Compare the eligible paid channels",
+      "sql": "SELECT channel,\n       COUNT(*) AS paid_orders,\n       COUNT(amount_thb) AS amounts_known,\n       SUM(amount_thb) AS known_revenue_thb,\n       AVG(amount_thb) AS avg_recorded_amount_thb\nFROM orders\nWHERE status = 'paid'\nGROUP BY channel\nHAVING COUNT(*) >= 3\nORDER BY known_revenue_thb DESC, channel ASC;"
+    },
+    {
+      "title": "Extension: investigate missing paid amounts",
+      "sql": "SELECT order_id, channel\nFROM orders\nWHERE status = 'paid'\n  AND amount_thb IS NULL;"
+    }
+  ],
+  "questions": [
+    {
+      "id": "W05_Q1",
+      "tag": "Checkpoint 01 // Counting Rows vs. Non-Null Values",
+      "prompt": "Which expression counts all four paid Web orders, including the one with no amount?",
+      "pointer": "Compare COUNT(*) across qualifying rows against COUNT(amount_thb), which skips NULL amounts.",
+      "options": [
+        { "text": "COUNT(*)", "correct": true },
+        { "text": "COUNT(amount_thb)", "correct": false },
+        { "text": "SUM(amount_thb)", "correct": false },
+        { "text": "AVG(amount_thb)", "correct": false }
+      ],
+      "reason": "COUNT(*) counts input rows. COUNT(amount_thb) counts the three known amounts."
+    },
+    {
+      "id": "W05_Q2",
+      "tag": "Checkpoint 02 // Filtering Groups with HAVING",
+      "prompt": "Which clause keeps only channels with at least three paid orders after grouping?",
+      "pointer": "Check the SQL execution order: row filtering happens before grouping, while group thresholds apply after GROUP BY.",
+      "options": [
+        { "text": "WHERE COUNT(*) >= 3", "correct": false },
+        { "text": "HAVING COUNT(*) >= 3", "correct": true },
+        { "text": "GROUP BY COUNT(*) >= 3", "correct": false },
+        { "text": "ORDER BY COUNT(*) >= 3", "correct": false }
+      ],
+      "reason": "HAVING can evaluate the count after GROUP BY has formed the channel summaries."
+    },
+    {
+      "id": "W05_Q3",
+      "tag": "Checkpoint 03 // Output Grain After GROUP BY",
+      "prompt": "What does one row represent after GROUP BY channel in this report?",
+      "pointer": "Look at the column named right after GROUP BY to see what each summary row stands for.",
+      "options": [
+        { "text": "One stock movement", "correct": false },
+        { "text": "One customer", "correct": false },
+        { "text": "One paid order", "correct": false },
+        { "text": "One sales channel", "correct": true }
+      ],
+      "reason": "The grouping column sets the output grain."
+    },
+    {
+      "id": "W05_Q4",
+      "tag": "Checkpoint 04 // NULL Handling in AVG",
+      "prompt": "The Web order amounts are 900, 600, 300 and NULL. What does SQL AVG(amount_thb) return?",
+      "pointer": "Sum the non-NULL amounts and divide by the number of recorded amounts rather than total rows.",
+      "options": [
+        { "text": "450 THB", "correct": false },
+        { "text": "1,800 THB", "correct": false },
+        { "text": "600 THB", "correct": true },
+        { "text": "900 THB", "correct": false }
+      ],
+      "reason": "The three recorded amounts sum to 1,800 THB. AVG skips NULL values."
+    },
+    {
+      "id": "W05_Q5",
+      "tag": "Checkpoint 05 // Deterministic Ranking & Tie-Breaking",
+      "prompt": "How should you request the top two channels by recorded revenue with a consistent result for ties?",
+      "pointer": "Use ORDER BY to set descending total order and add a deterministic tie-breaker column before LIMIT.",
+      "options": [
+        { "text": "Use LIMIT 2 by itself", "correct": false },
+        { "text": "Sort by channel name and use LIMIT 2", "correct": false },
+        { "text": "Sort totals ascending and use LIMIT 2", "correct": false },
+        { "text": "Sort totals descending, break ties by channel, then use LIMIT 2", "correct": true }
+      ],
+      "reason": "ORDER BY defines the ranking. A second sort column gives tied totals a stable order."
+    },
+    {
+      "id": "W05_Q6",
+      "tag": "Checkpoint 06 // Reconciling Counts & Missing Values",
+      "prompt": "Excel counts nine paid orders and SQL COUNT(amount_thb) returns eight. What should you check first?",
+      "pointer": "Compare total paid order rows against rows where amount_thb is populated vs. missing.",
+      "options": [
+        { "text": "Whether one paid order has a missing amount", "correct": true },
+        { "text": "Whether one channel sorts first alphabetically", "correct": false },
+        { "text": "Whether AVG has rounded its result to two decimals", "correct": false },
+        { "text": "Whether the query uses an alias for channel", "correct": false }
+      ],
+      "reason": "One paid order has no recorded amount. Compare Excel to COUNT(*) with the same paid filter."
+    }
+  ]
+}
+  </script>
+
+  <header class="top-bar">
+    <div class="nav-left">
+      <a class="portal-link" href="./index.html">&larr; Course Schedule</a>
+      <nav class="segmented-tabs" role="tablist" aria-label="Week 5 sections">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" onclick="switchMainTab('lecture', this)">1. Lecture</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" onclick="switchMainTab('lab', this)">2. Lab</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" onclick="switchMainTab('quiz', this)">3. Concept Quiz</button>
+      </nav>
+    </div>
+
+    <div class="hud-pill">
+      <span id="hud-name">Guest Student</span>
+      <span class="hud-score-badge" id="hud-score">0 / 6</span>
+      <span id="hud-bkk-clock">BKK --:--</span>
+      <button class="hud-btn instructor-only" id="btn-toggle-edit" type="button" onclick="toggleInstructorEdit()">Edit</button>
+      <button class="hud-btn instructor-only" id="btn-export-html" type="button" onclick="exportCleanHtml()">Export HTML</button>
+    </div>
+  </header>
+
+  <main class="stage-container">
+    <!-- TAB 1: LECTURE -->
+    <section class="tab-panel active" id="panel-lecture" role="tabpanel">
+      <div class="glass-card">
+        <div class="eyebrow" data-editable>5602107 // WEEK 05 // 2 FEB 2027 // CLOs 3, 5</div>
+        <h1 data-editable>Business Metrics and SQL Aggregation</h1>
+        <p class="week5-note" data-editable><strong>Which sales channel should the startup investigate for its next promotion?</strong> First decide whether you mean the most paid orders, the most recorded revenue, or the highest average recorded order value. The same orders can give three different answers.</p>
+        <p data-editable>In <a href="./week04.html">Week 4</a>, you used <code>WHERE</code> to find individual movements. This week, you’ll turn many rows into one summary per group, then check the result against the source rows.</p>
+
+        <div class="subpill-bar">
+          <button class="subpill-btn active" type="button" onclick="switchLectureSub('lec-1', this)">1.1 From Orders to a Metric</button>
+          <button class="subpill-btn" type="button" onclick="switchLectureSub('lec-2', this)">1.2 Read the SQL in Stages</button>
+          <button class="subpill-btn" type="button" onclick="switchLectureSub('lec-3', this)">1.3 Compare Channels</button>
+        </div>
+
+        <!-- SUB-VIEW 1.1 -->
+        <div id="lec-1" class="lec-subview">
+          <h2>1. From orders to a metric</h2>
+          <p data-editable>The synthetic <code>orders</code> table has <strong>one row per order</strong>. For this exercise, count only <code>paid</code> orders when talking about paid orders or revenue. <code>amount_thb</code> holds the recorded amount in baht. A blank amount is unknown, so a paid order with a blank amount still counts as an order, while its revenue remains unknown.</p>
+
+          <ol class="flow-list" aria-label="How a channel report is built">
+            <li><strong>Start with orders</strong><span>One row per order ID.</span></li>
+            <li><strong>Filter rows</strong><span><code>WHERE status = 'paid'</code></span></li>
+            <li><strong>Group and summarize</strong><span><code>GROUP BY channel</code><br><code>COUNT</code>, <code>SUM</code>, <code>AVG</code></span></li>
+            <li><strong>Filter or rank groups</strong><span><code>HAVING</code> sets eligibility.<br><code>ORDER BY</code> sets rank.</span></li>
+          </ol>
+
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <caption>Choose a metric before reading the result</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Business question</th>
+                  <th scope="col">SQL expression</th>
+                  <th scope="col">What it counts or measures</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>How many orders qualify?</td>
+                  <td><code>COUNT(*)</code></td>
+                  <td>All included order rows, even if the amount is missing.</td>
+                </tr>
+                <tr>
+                  <td>How many amounts are known?</td>
+                  <td><code>COUNT(amount_thb)</code></td>
+                  <td>Only rows with a recorded amount.</td>
+                </tr>
+                <tr>
+                  <td>How much revenue is recorded?</td>
+                  <td><code>SUM(amount_thb)</code></td>
+                  <td>The total of recorded amounts for included paid orders.</td>
+                </tr>
+                <tr>
+                  <td>What is the average recorded amount?</td>
+                  <td><code>AVG(amount_thb)</code></td>
+                  <td>The sum divided by the number of known amounts.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="formula-box">
+            <strong>Worked example &amp; metric formulas:</strong> Web has four paid orders with amounts 900, 600, 300 and unknown. The count is four, the recorded revenue is 1,800 THB, and the average is <span class="math-nowrap">$\text{AVG} = \frac{1{,}800}{3} = 600\text{ THB}$</span>. Report the coverage as three known amounts out of four orders.
+          </div>
+
+          <details class="week5-note">
+            <summary>What if someone records the missing amount as zero?</summary>
+            <p style="margin-top:0.5rem; margin-bottom:0;">The recorded total stays at 1,800 THB, but the average becomes 450 THB because the denominator becomes four. Enter zero only when the source confirms a zero-value order.</p>
+          </details>
+        </div>
+
+        <!-- SUB-VIEW 1.2 -->
+        <div id="lec-2" class="lec-subview" style="display:none;">
+          <h2>2. Read the SQL in stages</h2>
+          <p data-editable><code>WHERE</code> picks the input rows, <code>GROUP BY</code> sets the output grain, and <code>HAVING</code> checks the summary of each group. In this example, the threshold requires three paid orders per channel.</p>
+
+          <pre class="week5-sql"><code class="language-sql"><span class="kw">SELECT</span> channel,
+       <span class="kw">COUNT</span>(*) <span class="kw">AS</span> paid_orders,
+       <span class="kw">COUNT</span>(amount_thb) <span class="kw">AS</span> amounts_known,
+       <span class="kw">SUM</span>(amount_thb) <span class="kw">AS</span> known_revenue_thb,
+       <span class="kw">AVG</span>(amount_thb) <span class="kw">AS</span> avg_recorded_amount_thb
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="lit">&#x27;paid&#x27;</span>
+<span class="kw">GROUP BY</span> channel
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 3
+<span class="kw">ORDER BY</span> known_revenue_thb <span class="kw">DESC</span>, channel <span class="kw">ASC</span>;</code></pre>
+
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <caption>Clause reference</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Clause</th>
+                  <th scope="col">Question it answers</th>
+                  <th scope="col">Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>WHERE</code></th>
+                  <td>Which individual rows qualify?</td>
+                  <td><code>WHERE status = 'paid'</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>GROUP BY</code></th>
+                  <td>What does one output row represent?</td>
+                  <td><code>GROUP BY channel</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>HAVING</code></th>
+                  <td>Which groups qualify after summarizing?</td>
+                  <td><code>HAVING COUNT(*) &gt;= 3</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>ORDER BY</code></th>
+                  <td>Which results should appear first?</td>
+                  <td><code>ORDER BY known_revenue_thb DESC, channel ASC</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="scannable-list">
+            <li><span class="key-pill">OUTPUT GRAIN</span> Every displayed field in this query is a group label or a summary. For example, <code>order_id</code> belongs to an individual order, so it does not belong in this one-row-per-channel result.</li>
+            <li><span class="key-pill">TIE-BREAKERS</span> Use <code>ORDER BY</code> with a tie-breaker before <code>LIMIT</code> when you want a reproducible top-N list.</li>
+          </ul>
+
+          <details class="week5-note">
+            <summary>Quick check: Can you put COUNT(*) &ge; 3 in WHERE?</summary>
+            <p style="margin-top:0.5rem; margin-bottom:0;">Use <code>HAVING</code>. The count only exists after the input rows have been grouped. The status filter belongs in <code>WHERE</code> because it can be evaluated on each input row.</p>
+          </details>
+        </div>
+
+        <!-- SUB-VIEW 1.3 -->
+        <div id="lec-3" class="lec-subview" style="display:none;">
+          <h2>3. Predict, then compare channels</h2>
+          <p data-editable>Start with paid orders and a minimum of one order. Predict whether the same channel leads by count, recorded revenue, and average recorded amount. Then set the minimum to three. Which channel drops out?</p>
+
+          <div class="play-controls">
+            <label for="scope">Input rows
+              <select id="scope">
+                <option value="paid">Paid orders</option>
+                <option value="all">All statuses (audit only)</option>
+              </select>
+            </label>
+            <label for="metric">Measure
+              <select id="metric">
+                <option value="revenue">Recorded total (THB)</option>
+                <option value="count">Order count</option>
+                <option value="average">Average recorded amount (THB)</option>
+              </select>
+            </label>
+            <label for="minimum">Minimum orders per channel
+              <select id="minimum">
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select>
+            </label>
+          </div>
+
+          <p id="play-summary" class="result" role="status"></p>
+
+          <div class="formula-box">
+            <strong id="chart-title">Comparison by sales channel</strong>
+            <div id="chart" class="chart" aria-hidden="true"></div>
+          </div>
+
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <caption>Channel results and data coverage</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Channel</th>
+                  <th scope="col">Orders</th>
+                  <th scope="col">Known amounts</th>
+                  <th scope="col">Recorded total (THB)</th>
+                  <th scope="col">Average recorded amount (THB)</th>
+                </tr>
+              </thead>
+              <tbody id="play-results"></tbody>
+            </table>
+          </div>
+
+          <details class="week5-note">
+            <summary>See the equivalent SQL</summary>
+            <pre class="week5-sql"><code id="play-sql" class="language-sql"></code></pre>
+          </details>
+
+          <details class="week5-note">
+            <summary>Check your prediction</summary>
+            <p style="margin-top:0.5rem; margin-bottom:0;">With paid orders and a minimum of one, Web leads on volume, Marketplace on known revenue and Pop-up on average recorded amount. Requiring three paid orders excludes Pop-up. Its average is based on two orders, so it is weak evidence for a promotional decision by itself.</p>
+          </details>
+
+          <p class="week5-note"><strong>Report the scope.</strong> State the date range, included statuses, unit, row grain and missing values with the number. Here the sample covers 5–7 December 2024. The all-status view includes unpaid or cancelled amounts for audit, so read its totals as recorded order values.</p>
+        </div>
+
+        <p style="font-size:0.82rem; margin-top:1rem; margin-bottom:0;">Teaching sources: AY2026 syllabus, p. 3. <em>Aggregation = Business Questions</em>, slides 7–31 and 45. <a href="https://www.postgresql.org/docs/current/tutorial-agg.html" target="_blank" rel="noopener">PostgreSQL aggregate tutorial</a>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: LAB -->
+    <section class="tab-panel" id="panel-lab" role="tabpanel">
+      <div class="glass-card">
+        <div class="eyebrow">WEEK 05 // EXCEL AND POSTGRESQL</div>
+        <h2 data-editable>Lab: Reconcile channel results before recommending an action</h2>
+        <p data-editable>Use the same synthetic orders in Excel and the <a href="https://www.pgtutorial.com/playground/" target="_blank" rel="noopener">PostgreSQL Playground</a>. Keep both tools on the same source rows and status definition.</p>
+
+        <div class="split-grid" style="margin-bottom:0.75rem;">
+          <button type="button" class="primary-btn" id="download-csv">Download orders CSV</button>
+          <button type="button" class="secondary-btn" style="margin-top:0; padding:12px 18px;" id="download-sql">Download PostgreSQL practice queries</button>
+        </div>
+
+        <ol class="scannable-list">
+          <li><strong>Check the grain.</strong> Import the CSV into Excel and name the table <code>Orders</code>. Confirm that order IDs are unique. Keep the blank amount blank. Use the raw table below to predict the number of paid orders.</li>
+          <li><strong>Reconcile the count.</strong> In Excel, use <code>=COUNTIF(Orders[status],"paid")</code>. Run the paid-order count in PostgreSQL and compare the results. Explain why <code>COUNT(amount_thb)</code> yields a different number.</li>
+          <li><strong>Compare channels.</strong> Write a grouped query with paid order counts, recorded revenue, and the average recorded amount. Keep channels with at least three paid orders and sort by recorded revenue. Follow the setup instructions in the SQL download and run one complete statement at a time.</li>
+          <li><strong>Recommend and verify.</strong> Compare the channel ranking by count and by revenue. Identify one possible next analysis before changing promotion spend. Record the source, filter and one check you could rerun.</li>
+        </ol>
+
+        <div class="formula-box">
+          <div style="font-family:var(--font-mono); font-size:0.75rem; font-weight:700; color:var(--accent-blue); margin-bottom:6px;">IN-PAGE SQL AGGREGATION RUNNER (SYNTHETIC ORDERS)</div>
+          <div class="preset-row" id="lab-sql-presets"></div>
+          <label for="lab-sql-input"><strong>Practice SQL query</strong></label>
+          <textarea id="lab-sql-input" class="sql-editor" spellcheck="false"></textarea>
+          <button type="button" class="primary-btn" style="margin-top:8px;" onclick="runLabSql()">Run Practice SQL (Ctrl + Enter)</button>
+          <div class="stat-strip">
+            <div class="stat-pill">
+              <div class="stat-label">Query Status</div>
+              <div class="stat-val" id="lab-sql-status" style="font-size:0.92rem; color:#167c27;">READY</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-label">Returned Rows ($n$)</div>
+              <div class="stat-val" id="lab-sql-rows">0</div>
+            </div>
+          </div>
+          <div id="lab-sql-error" style="display:none; background:var(--danger-soft); color:#b91c1c; padding:10px 14px; border-radius:10px; font-family:var(--font-mono); font-size:0.82rem; margin-bottom:8px;"></div>
+          <div class="clean-table-wrap">
+            <table class="clean-table" id="lab-sql-table"></table>
+          </div>
+        </div>
+
+        <details class="week5-note">
+          <summary>Open the raw order rows</summary>
+          <div class="clean-table-wrap">
+            <table class="clean-table">
+              <caption>Synthetic orders shared by Excel and SQL</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Order ID</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Channel</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Amount (THB)</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="week5-note">
+          <summary>Open the PostgreSQL starter and query checks</summary>
+          <p style="margin-top:0.5rem;">Paste one complete statement at a time into PostgreSQL Playground. Each <code>WITH</code> block supplies the same source rows for the statement below it. Work on the query underneath the setup.</p>
+          <h3>Count all source orders on 5 December</h3>
+          <pre class="week5-sql"><code class="language-sql"><span class="kw">WITH</span> orders (order_id, order_date, channel, status, amount_thb) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span>
+    (<span class="lit">&#x27;ORD-501&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 900),
+    (<span class="lit">&#x27;ORD-502&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 800),
+    (<span class="lit">&#x27;ORD-503&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 1100),
+    (<span class="lit">&#x27;ORD-504&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 1400),
+    (<span class="lit">&#x27;ORD-505&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;cancelled&#x27;</span>, 1600),
+    (<span class="lit">&#x27;ORD-506&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 600),
+    (<span class="lit">&#x27;ORD-507&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 700),
+    (<span class="lit">&#x27;ORD-508&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 400),
+    (<span class="lit">&#x27;ORD-509&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, <span class="kw">NULL</span>),
+    (<span class="lit">&#x27;ORD-510&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 300),
+    (<span class="lit">&#x27;ORD-511&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 500),
+    (<span class="lit">&#x27;ORD-512&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 700)
+)
+<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*) <span class="kw">AS</span> source_orders
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> order_date = <span class="lit">&#x27;2024-12-05&#x27;</span>;</code></pre>
+          <h3>Reconcile the paid count with Excel</h3>
+          <pre class="week5-sql"><code class="language-sql"><span class="kw">WITH</span> orders (order_id, order_date, channel, status, amount_thb) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span>
+    (<span class="lit">&#x27;ORD-501&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 900),
+    (<span class="lit">&#x27;ORD-502&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 800),
+    (<span class="lit">&#x27;ORD-503&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 1100),
+    (<span class="lit">&#x27;ORD-504&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 1400),
+    (<span class="lit">&#x27;ORD-505&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;cancelled&#x27;</span>, 1600),
+    (<span class="lit">&#x27;ORD-506&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 600),
+    (<span class="lit">&#x27;ORD-507&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 700),
+    (<span class="lit">&#x27;ORD-508&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 400),
+    (<span class="lit">&#x27;ORD-509&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, <span class="kw">NULL</span>),
+    (<span class="lit">&#x27;ORD-510&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 300),
+    (<span class="lit">&#x27;ORD-511&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 500),
+    (<span class="lit">&#x27;ORD-512&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 700)
+)
+<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*) <span class="kw">AS</span> paid_orders,
+       <span class="kw">COUNT</span>(amount_thb) <span class="kw">AS</span> amounts_known
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="lit">&#x27;paid&#x27;</span>;</code></pre>
+          <h3>Compare the eligible paid channels</h3>
+          <pre class="week5-sql"><code class="language-sql"><span class="kw">WITH</span> orders (order_id, order_date, channel, status, amount_thb) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span>
+    (<span class="lit">&#x27;ORD-501&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 900),
+    (<span class="lit">&#x27;ORD-502&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 800),
+    (<span class="lit">&#x27;ORD-503&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 1100),
+    (<span class="lit">&#x27;ORD-504&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 1400),
+    (<span class="lit">&#x27;ORD-505&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;cancelled&#x27;</span>, 1600),
+    (<span class="lit">&#x27;ORD-506&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 600),
+    (<span class="lit">&#x27;ORD-507&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 700),
+    (<span class="lit">&#x27;ORD-508&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 400),
+    (<span class="lit">&#x27;ORD-509&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, <span class="kw">NULL</span>),
+    (<span class="lit">&#x27;ORD-510&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 300),
+    (<span class="lit">&#x27;ORD-511&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 500),
+    (<span class="lit">&#x27;ORD-512&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 700)
+)
+<span class="kw">SELECT</span> channel,
+       <span class="kw">COUNT</span>(*) <span class="kw">AS</span> paid_orders,
+       <span class="kw">COUNT</span>(amount_thb) <span class="kw">AS</span> amounts_known,
+       <span class="kw">SUM</span>(amount_thb) <span class="kw">AS</span> known_revenue_thb,
+       <span class="kw">AVG</span>(amount_thb) <span class="kw">AS</span> avg_recorded_amount_thb
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="lit">&#x27;paid&#x27;</span>
+<span class="kw">GROUP BY</span> channel
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 3
+<span class="kw">ORDER BY</span> known_revenue_thb <span class="kw">DESC</span>, channel <span class="kw">ASC</span>;</code></pre>
+          <h3>Extension: investigate missing paid amounts</h3>
+          <pre class="week5-sql"><code class="language-sql"><span class="kw">WITH</span> orders (order_id, order_date, channel, status, amount_thb) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span>
+    (<span class="lit">&#x27;ORD-501&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 900),
+    (<span class="lit">&#x27;ORD-502&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 800),
+    (<span class="lit">&#x27;ORD-503&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 1100),
+    (<span class="lit">&#x27;ORD-504&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 1400),
+    (<span class="lit">&#x27;ORD-505&#x27;</span>, <span class="lit">&#x27;2024-12-05&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;cancelled&#x27;</span>, 1600),
+    (<span class="lit">&#x27;ORD-506&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 600),
+    (<span class="lit">&#x27;ORD-507&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 700),
+    (<span class="lit">&#x27;ORD-508&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 400),
+    (<span class="lit">&#x27;ORD-509&#x27;</span>, <span class="lit">&#x27;2024-12-06&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, <span class="kw">NULL</span>),
+    (<span class="lit">&#x27;ORD-510&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Web&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 300),
+    (<span class="lit">&#x27;ORD-511&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Marketplace&#x27;</span>, <span class="lit">&#x27;paid&#x27;</span>, 500),
+    (<span class="lit">&#x27;ORD-512&#x27;</span>, <span class="lit">&#x27;2024-12-07&#x27;</span>, <span class="lit">&#x27;Pop-up&#x27;</span>, <span class="lit">&#x27;pending&#x27;</span>, 700)
+)
+<span class="kw">SELECT</span> order_id, channel
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> status = <span class="lit">&#x27;paid&#x27;</span>
+  <span class="kw">AND</span> amount_thb <span class="kw">IS</span> <span class="kw">NULL</span>;</code></pre>
+          <p style="margin-bottom:0;"><strong>Expected checks.</strong> 5 December has five source orders. Across all three days, the paid-order count is nine and eight paid amounts are known. The three-order cutoff leaves Marketplace and Web in the paid channel report.</p>
+        </details>
+
+        <details class="week5-note">
+          <summary>Extension: audit the data before adding tables</summary>
+          <p style="margin-top:0.5rem; margin-bottom:0;">Find paid orders whose amount <code>IS NULL</code> and explain what you would check before updating the number. If a future join repeats an order across several item lines, recheck the row grain before summing order amounts. Week 6 covers how joins create or expose that problem.</p>
+        </details>
+
+        <p class="week5-note"><strong>MyCourseVille submission.</strong> Follow the posted lab instructions. Prepare your Excel count, the SQL and result used to reconcile it, and a short recommendation with one limitation. Submit the Concept Quiz PDF through its assigned activity.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONCEPT QUIZ -->
+    <section class="tab-panel" id="panel-quiz" role="tabpanel">
+      <div class="glass-card" style="max-width: 720px; margin: 0 auto 1.25rem auto;">
+        <div class="eyebrow">CONCEPT QUIZ &amp; SCORE RECEIPT</div>
+        <h2>Student Details &amp; Randomized Quiz</h2>
+        <p style="font-size:0.88rem;">Answer all six questions, review the feedback and enter your Full Name and Student ID below to save a results PDF. Upload it to the assigned MyCourseVille activity.</p>
+        <div style="margin-top:10px;">
+          <label style="font-family:var(--font-mono); font-size:0.74rem; font-weight:700;">FULL NAME</label>
+          <input type="text" id="input-name" class="apple-input" placeholder="e.g., Niran Wattana" oninput="syncStudent()">
+          <label style="font-family:var(--font-mono); font-size:0.74rem; font-weight:700;">STUDENT ID</label>
+          <input type="text" id="student-id" class="apple-input" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="e.g., 66010942" oninput="syncStudent()">
+        </div>
+      </div>
+
+      <div id="quiz-questions-container" style="max-width: 720px; margin: 0 auto;"></div>
+
+      <div class="glass-card" id="slide-review" style="max-width: 720px; margin: 1.25rem auto 0 auto;">
+        <div class="eyebrow">FINAL ASSESSMENT RECEIPT</div>
+        <h2 id="score" tabindex="-1">Quiz results</h2>
+        <div id="review-meta" style="font-family:var(--font-mono); font-size:0.82rem; margin-bottom:0.75rem; color:var(--ink-secondary);"></div>
+        <div id="review-score-banner" style="font-size:1.45rem; font-weight:800; color:var(--accent-blue); margin-bottom:0.75rem;"></div>
+        <div id="review-breakdown" style="font-size:0.88rem; margin-bottom:0.85rem;"></div>
+        <div id="submission-status-msg" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--ink-secondary); margin-bottom:0.75rem;"></div>
+        <div class="no-print" style="margin-top:12px;">
+          <button type="button" class="primary-btn" id="save-pdf" onclick="downloadReceiptPDF()">Save results as PDF</button>
+          <button type="button" class="secondary-btn" id="try-again" onclick="resetQuizAttempt()">Try again</button>
+          <button type="button" class="secondary-btn" onclick="window.print()">Print / Save Personal Review Sheet</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+function getBangkokNowString() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).format(new Date()) + ' ICT (UTC+7)';
+  } catch (e) {
+    return new Date().toISOString().replace('T', ' ').slice(0, 19) + ' ICT (UTC+7)';
+  }
+}
+
+function typesetMath() {
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(() => {});
+}
+
+function makeVerificationCode(seed) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return 'W05-' + h.toString(16).toUpperCase().padStart(8, '0');
+}
+
+(function initWeek05Module() {
+  const configNode = document.getElementById('week-content-data');
+  if (!configNode) return;
+  const CONFIG = JSON.parse(configNode.textContent);
+  const { orders, questions, setup, labQueries } = CONFIG;
+
+  const isInstructorEdit = new URLSearchParams(window.location.search).get('edit') === '1';
+  if (isInstructorEdit) document.body.classList.add('instructor-edit-enabled');
+
+  const byId = id => document.getElementById(id);
+
+  window.switchMainTab = function(tabName, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    byId('panel-' + tabName).classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+    }
+    if (tabName === 'quiz') updateReviewPanel();
+    typesetMath();
+  };
+
+  window.switchLectureSub = function(subId, btn) {
+    document.querySelectorAll('.lec-subview').forEach(v => v.style.display = 'none');
+    document.querySelectorAll('#panel-lecture .subpill-btn').forEach(b => b.classList.remove('active'));
+    byId(subId).style.display = 'block';
+    if (btn) btn.classList.add('active');
+    typesetMath();
+  };
+
+  const totals = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+  const metricLabels = {
+    revenue: 'Recorded total (THB)',
+    count: 'Order count',
+    average: 'Average recorded amount (THB)'
+  };
+  const metrics = {
+    revenue: 'recorded_total_thb',
+    count: 'order_count',
+    average: 'avg_recorded_amount_thb'
+  };
+  const formatVal = value => value === null ? 'Unknown' : totals.format(value);
+
+  function addRow(body, values) {
+    const row = body.insertRow();
+    values.forEach(value => { row.insertCell().textContent = value; });
+  }
+
+  function updatePlay() {
+    const paid = byId('scope').value === 'paid';
+    const metric = byId('metric').value;
+    const minimum = Number(byId('minimum').value);
+    const included = orders.filter(order => !paid || order.status === 'paid');
+    const groups = new Map();
+    for (const order of included) {
+      const group = groups.get(order.channel) ?? { channel: order.channel, count: 0, known: 0, total: 0 };
+      group.count++;
+      if (order.amount_thb !== null) {
+        group.known++;
+        group.total += order.amount_thb;
+      }
+      groups.set(order.channel, group);
+    }
+    const summary = [...groups.values()]
+      .filter(row => row.count >= minimum)
+      .map(row => ({
+        ...row,
+        revenue: row.known ? row.total : null,
+        average: row.known ? row.total / row.known : null
+      }))
+      .sort((a, b) => ((b[metric] ?? -Infinity) - (a[metric] ?? -Infinity)) || a.channel.localeCompare(b.channel));
+
+    const table = byId('play-results');
+    const chart = byId('chart');
+    table.replaceChildren();
+    chart.replaceChildren();
+    byId('chart-title').textContent = metricLabels[metric] + ' by sales channel';
+    byId('play-summary').textContent = included.length + ' source rows included before grouping. ' +
+      (summary.length ? summary.length + ' channels meet the minimum of ' + minimum + ' orders.' : 'No channels meet the minimum of ' + minimum + ' orders.');
+
+    const max = Math.max(1, ...summary.map(row => row[metric] ?? 0));
+    for (const row of summary) {
+      addRow(table, [row.channel, row.count, row.known + ' / ' + row.count, formatVal(row.revenue), formatVal(row.average)]);
+      const group = document.createElement('div');
+      const label = document.createElement('div');
+      label.className = 'bar-label';
+      const channel = document.createElement('span');
+      channel.textContent = row.channel;
+      const value = document.createElement('span');
+      value.textContent = formatVal(row[metric]);
+      label.append(channel, value);
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      bar.style.width = (100 * (row[metric] ?? 0) / max) + '%';
+      track.append(bar);
+      group.append(label, track);
+      chart.append(group);
+    }
+    if (!summary.length) addRow(table, ['—', '—', '—', '—', '—']);
+    byId('play-sql').textContent = [
+      'SELECT channel,',
+      '       COUNT(*) AS order_count,',
+      '       COUNT(amount_thb) AS amounts_known,',
+      '       SUM(amount_thb) AS recorded_total_thb,',
+      '       AVG(amount_thb) AS avg_recorded_amount_thb',
+      'FROM orders',
+      ...(paid ? ["WHERE status = 'paid'"] : []),
+      'GROUP BY channel',
+      'HAVING COUNT(*) >= ' + minimum,
+      'ORDER BY ' + metrics[metric] + ' DESC NULLS LAST, channel ASC;'
+    ].join('\n');
+  }
+  ['scope', 'metric', 'minimum'].forEach(id => byId(id).addEventListener('change', updatePlay));
+  updatePlay();
+
+  for (const order of orders) {
+    addRow(byId('orders-body'), [order.order_id, order.order_date, order.channel, order.status, formatVal(order.amount_thb)]);
+  }
+
+  function downloadBlob(data, mime, name) {
+    const url = URL.createObjectURL(new Blob([data], { type: mime }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  byId('download-csv').addEventListener('click', () => {
+    const headings = ['order_id', 'order_date', 'channel', 'status', 'amount_thb'];
+    const csv = [headings, ...orders.map(row => headings.map(key => row[key] ?? ''))]
+      .map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+    downloadBlob(csv, 'text/csv;charset=utf-8', '5602107_week05_orders.csv');
+  });
+
+  byId('download-sql').addEventListener('click', () => {
+    const sql = '-- Week 05 practice. Copy one complete WITH ... SELECT statement at a time.\n\n' +
+      labQueries.map(item => '-- ' + item.title + '\n' + setup + '\n' + item.sql).join('\n\n');
+    downloadBlob(sql, 'text/plain;charset=utf-8', '5602107_week05_practice.sql');
+  });
+
+  /* Interactive Lab SQL Runner */
+  const presetContainer = byId('lab-sql-presets');
+  presetContainer.innerHTML = labQueries.map((q, idx) =>
+    '<button type="button" class="preset-chip" data-qidx="' + idx + '">' + q.title + '</button>'
+  ).join('');
+  byId('lab-sql-input').value = labQueries[1].sql;
+
+  presetContainer.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      byId('lab-sql-input').value = labQueries[Number(chip.dataset.qidx)].sql;
+      window.runLabSql();
+    });
+  });
+
+  function renderLabTable(cols, rows) {
+    const tableEl = byId('lab-sql-table');
+    if (!tableEl) return;
+    const thead = '<thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead>';
+    if (!rows.length) {
+      tableEl.innerHTML = thead + '<tbody><tr><td colspan="' + cols.length + '" style="text-align:center; padding:14px;">0 rows returned.</td></tr></tbody>';
+      return;
+    }
+    tableEl.innerHTML = thead + '<tbody>' + rows.map(r =>
+      '<tr>' + cols.map(c => '<td>' + (r[c] === null ? 'NULL' : r[c]) + '</td>').join('') + '</tr>'
+    ).join('') + '</tbody>';
+  }
+
+  window.runLabSql = function() {
+    const errEl = byId('lab-sql-error');
+    errEl.style.display = 'none';
+    const raw = byId('lab-sql-input').value.trim().replace(/;+\s*$/, '');
+    try {
+      const selectMatch = raw.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+orders(?:\s+WHERE\s+([\s\S]+?))?(?:\s+GROUP\s+BY\s+([a-zA-Z0-9_,\s]+?))?(?:\s+HAVING\s+([\s\S]+?))?(?:\s+ORDER\s+BY\s+([\s\S]+?))?$/i);
+      if (!selectMatch) {
+        throw new Error('Use SELECT ... FROM orders [WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ...];');
+      }
+      const selectPart = selectMatch[1].trim();
+      const wherePart = selectMatch[2] ? selectMatch[2].trim() : null;
+      const groupPart = selectMatch[3] ? selectMatch[3].trim() : null;
+      const havingPart = selectMatch[4] ? selectMatch[4].trim() : null;
+      const orderPart = selectMatch[5] ? selectMatch[5].trim() : null;
+
+      let filtered = orders;
+      if (wherePart) {
+        const clauses = wherePart.split(/\s+AND\s+/i);
+        filtered = orders.filter(row => clauses.every(cond => {
+          const c = cond.trim();
+          const isNullM = c.match(/^([a-zA-Z0-9_]+)\s+IS\s+NOT\s+NULL$/i);
+          if (isNullM) return row[isNullM[1]] !== null && row[isNullM[1]] !== undefined;
+          const nullM = c.match(/^([a-zA-Z0-9_]+)\s+IS\s+NULL$/i);
+          if (nullM) return row[nullM[1]] === null || row[nullM[1]] === undefined;
+          const cmpM = c.match(/^([a-zA-Z0-9_]+)\s*(=|!=|<>|>=|<=|>|<)\s*'([^']*)'$/);
+          if (cmpM) {
+            const val = String(row[cmpM[1]] ?? '');
+            if (cmpM[2] === '=') return val === cmpM[3];
+            if (cmpM[2] === '!=' || cmpM[2] === '<>') return val !== cmpM[3];
+          }
+          throw new Error('Unsupported WHERE condition in sandbox: ' + c + '. Run complex expressions in PostgreSQL Playground.');
+        }));
+      }
+
+      const exprs = selectPart.split(',').map(part => {
+        const aliasM = part.trim().match(/^([\s\S]+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+        return { expr: (aliasM ? aliasM[1] : part).trim(), alias: (aliasM ? aliasM[2] : part).trim() };
+      });
+
+      const hasAgg = exprs.some(e => /^(COUNT|SUM|AVG)\s*\(/i.test(e.expr)) || Boolean(groupPart);
+
+      function evalAgg(aggExpr, groupRows) {
+        if (/^COUNT\s*\(\s*\*\s*\)$/i.test(aggExpr)) return groupRows.length;
+        const countCol = aggExpr.match(/^COUNT\s*\(\s*([a-zA-Z0-9_]+)\s*\)$/i);
+        if (countCol) return groupRows.filter(r => r[countCol[1]] !== null && r[countCol[1]] !== undefined).length;
+        const sumCol = aggExpr.match(/^SUM\s*\(\s*([a-zA-Z0-9_]+)\s*\)$/i);
+        if (sumCol) {
+          const vals = groupRows.map(r => r[sumCol[1]]).filter(v => typeof v === 'number');
+          return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+        }
+        const avgCol = aggExpr.match(/^AVG\s*\(\s*([a-zA-Z0-9_]+)\s*\)$/i);
+        if (avgCol) {
+          const vals = groupRows.map(r => r[avgCol[1]]).filter(v => typeof v === 'number');
+          return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : null;
+        }
+        return null;
+      }
+
+      let outRows = [];
+      let outCols = exprs.map(e => e.alias);
+
+      if (!hasAgg) {
+        outRows = filtered.map(r => {
+          const obj = {};
+          exprs.forEach(e => {
+            if (!(e.expr in r)) throw new Error('Unknown column: ' + e.expr);
+            obj[e.alias] = r[e.expr];
+          });
+          return obj;
+        });
+      } else {
+        const gCol = groupPart ? groupPart.split(',')[0].trim() : '__ALL__';
+        const bucketMap = new Map();
+        for (const r of filtered) {
+          const key = gCol === '__ALL__' ? '__ALL__' : String(r[gCol]);
+          if (!bucketMap.has(key)) bucketMap.set(key, []);
+          bucketMap.get(key).push(r);
+        }
+        let buckets = [...bucketMap.entries()].map(([key, gRows]) => ({
+          key,
+          gRows,
+          countAll: gRows.length,
+          sumAmt: gRows.reduce((s, x) => typeof x.amount_thb === 'number' ? s + x.amount_thb : s, 0)
+        }));
+
+        if (havingPart) {
+          const hM = havingPart.match(/^COUNT\s*\(\s*\*\s*\)\s*(>=|<=|>|<|=)\s*(\d+)$/i);
+          if (!hM) throw new Error('HAVING supported in sandbox: COUNT(*) >= N');
+          const thresh = Number(hM[2]);
+          buckets = buckets.filter(b => {
+            if (hM[1] === '>=') return b.countAll >= thresh;
+            if (hM[1] === '<=') return b.countAll <= thresh;
+            if (hM[1] === '>') return b.countAll > thresh;
+            if (hM[1] === '<') return b.countAll < thresh;
+            return b.countAll === thresh;
+          });
+        }
+
+        if (orderPart) {
+          const sortTerms = orderPart.split(',').map(s => s.trim());
+          buckets.sort((a, b) => {
+            for (const term of sortTerms) {
+              const parts = term.split(/\s+/);
+              const colName = parts[0];
+              const dir = (parts[1] || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;
+              const valA = colName === gCol ? a.key : (colName.includes('revenue') ? a.sumAmt : a.countAll);
+              const valB = colName === gCol ? b.key : (colName.includes('revenue') ? b.sumAmt : b.countAll);
+              if (valA !== valB) {
+                return typeof valA === 'number' && typeof valB === 'number'
+                  ? (valA - valB) * dir
+                  : String(valA).localeCompare(String(valB)) * dir;
+              }
+            }
+            return 0;
+          });
+        }
+
+        outRows = buckets.map(b => {
+          const obj = {};
+          exprs.forEach(e => {
+            if (e.expr === gCol) obj[e.alias] = b.key;
+            else obj[e.alias] = evalAgg(e.expr, b.gRows);
+          });
+          return obj;
+        });
+      }
+
+      byId('lab-sql-status').textContent = 'SUCCESS (READ-ONLY)';
+      byId('lab-sql-status').style.color = '#167c27';
+      byId('lab-sql-rows').textContent = String(outRows.length);
+      renderLabTable(outCols, outRows);
+    } catch (err) {
+      errEl.style.display = 'block';
+      errEl.textContent = 'Practice query note: ' + err.message;
+      byId('lab-sql-status').textContent = 'CHECK SYNTAX';
+      byId('lab-sql-status').style.color = '#b91c1c';
+      byId('lab-sql-rows').textContent = '0';
+      byId('lab-sql-table').innerHTML = '';
+    }
+  };
+
+  byId('lab-sql-input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      window.runLabSql();
+    }
+  });
+  window.runLabSql();
+
+  /* Randomized Quiz Engine */
+  function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  let shuffledQuestions = [];
+  const studentState = { name: '', studentId: '', answers: {}, timestamp: '' };
+
+  function buildShuffledBank() {
+    shuffledQuestions = shuffle(questions).map(q => ({
+      ...q,
+      shuffledOptions: shuffle(q.options)
+    }));
+  }
+
+  window.syncStudent = function() {
+    studentState.name = byId('input-name').value.trim();
+    studentState.studentId = byId('student-id').value.trim();
+    byId('hud-name').textContent = studentState.name || 'Guest Student';
+    updateReviewPanel();
+  };
+
+  function renderQuizQuestions() {
+    const container = byId('quiz-questions-container');
+    if (!container) return;
+    const letters = ['A', 'B', 'C', 'D'];
+    container.innerHTML = shuffledQuestions.map((q, idx) => {
+      const optsHtml = q.shuffledOptions.map((opt, oIdx) =>
+        '<button type="button" class="mcq-btn" id="btn-' + q.id + '-' + oIdx + '" onclick="selectQuizOption(\'' + q.id + '\', ' + oIdx + ')">' +
+          '<span class="mcq-badge">' + letters[oIdx] + '</span>' +
+          '<span>' + opt.text + '</span>' +
+        '</button>'
+      ).join('');
+      return '<div class="glass-card">' +
+        '<div class="eyebrow">' + q.tag + ' // QUESTION ' + (idx + 1) + ' OF ' + shuffledQuestions.length + '</div>' +
+        '<p style="color:var(--ink-primary); font-weight:600; font-size:1rem;">' + q.prompt + '</p>' +
+        '<div class="mcq-list">' + optsHtml + '</div>' +
+        '<div class="verdict-text" id="verdict-' + q.id + '"></div>' +
+        '<div class="concept-pointer" id="pointer-' + q.id + '"></div>' +
+      '</div>';
+    }).join('');
+    typesetMath();
+  }
+
+  window.selectQuizOption = function(qId, optIdx) {
+    const q = shuffledQuestions.find(item => item.id === qId);
+    const chosen = q.shuffledOptions[optIdx];
+    studentState.answers[qId] = { chosenIndex: optIdx, correct: chosen.correct, text: chosen.text };
+    studentState.timestamp = getBangkokNowString();
+
+    q.shuffledOptions.forEach((_, idx) => {
+      const btn = byId('btn-' + qId + '-' + idx);
+      btn.classList.remove('correct', 'wrong');
+      if (idx === optIdx) btn.classList.add(chosen.correct ? 'correct' : 'wrong');
+    });
+
+    const verdictEl = byId('verdict-' + qId);
+    const pointerEl = byId('pointer-' + qId);
+    verdictEl.style.color = chosen.correct ? '#167c27' : '#b91c1c';
+    verdictEl.textContent = chosen.correct ? 'STATUS: CORRECT' : 'STATUS: INCORRECT';
+    pointerEl.textContent = chosen.correct ? q.reason : 'Concept check: ' + q.pointer;
+
+    const correctCount = Object.values(studentState.answers).filter(a => a.correct).length;
+    byId('hud-score').textContent = correctCount + ' / ' + shuffledQuestions.length;
+    updateReviewPanel();
+  };
+
+  function updateReviewPanel() {
+    const total = shuffledQuestions.length;
+    const correctCount = Object.values(studentState.answers).filter(a => a.correct).length;
+    byId('review-meta').textContent =
+      'Student: ' + (studentState.name || 'Not entered') + ' | Student ID: ' + (studentState.studentId || 'Not entered');
+    byId('review-score-banner').textContent = 'Your Score: ' + correctCount + ' / ' + total;
+    byId('review-breakdown').innerHTML = shuffledQuestions.map((q, i) => {
+      const ans = studentState.answers[q.id];
+      const status = !ans ? 'Unanswered' : (ans.correct ? 'CORRECT' : 'INCORRECT');
+      return '<div style="padding:6px 0; border-bottom:1px solid rgba(0,0,0,0.06);"><strong>Q' + (i + 1) + ' (' + q.id + '):</strong> ' + status + '</div>';
+    }).join('');
+  }
+
+  window.resetQuizAttempt = function() {
+    studentState.answers = {};
+    studentState.timestamp = '';
+    byId('hud-score').textContent = '0 / ' + shuffledQuestions.length;
+    byId('submission-status-msg').textContent = '';
+    buildShuffledBank();
+    renderQuizQuestions();
+    updateReviewPanel();
+  };
+
+  window.downloadReceiptPDF = function() {
+    const name = studentState.name;
+    const sid = studentState.studentId;
+    const statusEl = byId('submission-status-msg');
+    if (!name || !sid) {
+      statusEl.style.color = '#b91c1c';
+      statusEl.textContent = 'Please enter both your Full Name and Student ID above before saving your PDF receipt.';
+      byId('input-name').focus();
+      return;
+    }
+    const total = shuffledQuestions.length;
+    if (Object.keys(studentState.answers).length !== total) {
+      statusEl.style.color = '#b91c1c';
+      statusEl.textContent = 'Answer all ' + total + ' questions before saving the receipt.';
+      return;
+    }
+    const bkkTime = studentState.timestamp || getBangkokNowString();
+    const correctCount = Object.values(studentState.answers).filter(a => a.correct).length;
+    const code = makeVerificationCode([CONFIG.courseCode, CONFIG.weekId, sid, correctCount, bkkTime].join('|'));
+    const qOrder = shuffledQuestions.map(q => q.id).join(', ');
+
+    if (window.jspdf && window.jspdf.jsPDF) {
+      statusEl.style.color = '#167c27';
+      statusEl.textContent = 'PDF receipt generated at ' + bkkTime + ' (Code: ' + code + ') — upload to MyCourseVille.';
+      const doc = new window.jspdf.jsPDF();
+      doc.setFontSize(16);
+      doc.text(`${CONFIG.courseCode} — ${CONFIG.weekId} Score Receipt`, 16, 22);
+      doc.setFontSize(11);
+      doc.text('Course: ' + CONFIG.courseCode + ' ' + CONFIG.courseTitle, 16, 32);
+      doc.text('Student Name: ' + name, 16, 42);
+      doc.text('Student ID: ' + sid, 16, 50);
+      doc.text('Completion Time: ' + bkkTime, 16, 58);
+      doc.text('Personal Score: ' + correctCount + ' / ' + total, 16, 66);
+      doc.text('Verification Code: ' + code, 16, 74);
+      doc.text('Question Sequence: ' + qOrder, 16, 82);
+
+      let y = 96;
+      doc.setFontSize(10);
+      shuffledQuestions.forEach((q, idx) => {
+        const ans = studentState.answers[q.id];
+        const verdict = !ans ? 'UNANSWERED' : (ans.correct ? 'CORRECT' : 'INCORRECT');
+        doc.text('Q' + (idx + 1) + ' [' + q.id + ']: ' + verdict, 16, y);
+        y += 7;
+      });
+
+      doc.save(`${CONFIG.courseCode}_${CONFIG.weekId}_${sid}_Receipt.pdf`);
+    } else {
+      statusEl.style.color = '#167c27';
+      statusEl.textContent = 'Completed at ' + bkkTime + ' (Code: ' + code + ') — opening Save as PDF dialog.';
+      window.print();
+    }
+  };
+
+  /* Instructor Live Edit (?edit=1) */
+  let editModeActive = false;
+  window.toggleInstructorEdit = function() {
+    editModeActive = !editModeActive;
+    document.querySelectorAll('[data-editable]').forEach(el => {
+      el.contentEditable = editModeActive ? 'true' : 'false';
+      el.classList.toggle('editing-active', editModeActive);
+    });
+    byId('btn-toggle-edit').textContent = editModeActive ? 'Done Editing' : 'Edit';
+  };
+
+  window.exportCleanHtml = function() {
+    if (editModeActive) window.toggleInstructorEdit();
+    document.body.classList.remove('instructor-edit-enabled');
+    const htmlContent = '<!doctype html>\n' + document.documentElement.outerHTML;
+    if (isInstructorEdit) document.body.classList.add('instructor-edit-enabled');
+    downloadBlob(htmlContent, 'text/html;charset=utf-8', 'week' + String(CONFIG.weekNumber).padStart(2, '0') + '.html');
+  };
+
+  buildShuffledBank();
+  renderQuizQuestions();
+  updateReviewPanel();
+  typesetMath();
+
+  const clockHud = byId('hud-bkk-clock');
+  if (clockHud) clockHud.textContent = 'BKK ' + getBangkokNowString().split(' ')[1];
+  setInterval(() => {
+    const c = byId('hud-bkk-clock');
+    if (c) c.textContent = 'BKK ' + getBangkokNowString().split(' ')[1];
+  }, 1000);
+})();
+  </script>
+</body>
+</html>

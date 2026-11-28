@@ -3,272 +3,319 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>5602107 Data Ecosystem and Algorithmic Thinking — Course Portal (S2 AY2026)</title>
+  <title>5602107 Data Ecosystem & Algorithmic Thinking — Course Portal</title>
   <style>
     :root {
       --bg-canvas: #f5f5f7;
-      --bg-glass: rgba(255, 255, 255, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.92);
       --ink-primary: #1d1d1f;
       --ink-secondary: #515154;
       --accent-blue: #0071e3;
-      --accent-blue-soft: rgba(0, 113, 227, 0.10);
-      --success: #167c27;
-      --success-soft: rgba(40, 205, 65, 0.14);
-      --warning: #a15c00;
-      --warning-soft: rgba(255, 149, 0, 0.14);
-      --danger: #b91c1c;
-      --danger-soft: rgba(255, 59, 48, 0.12);
-      --border-hairline: 1px solid rgba(0, 0, 0, 0.09);
-      --shadow-ambient: 0 18px 44px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
-      --font-mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
-      --radius-xl: 22px;
-      --radius-md: 16px;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --warning-soft: rgba(255, 149, 0, 0.12);
+      --warning-ink: #b25e00;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
     }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 20px 72px; background: var(--bg-canvas); color: var(--ink-primary); font-family: var(--font); }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .eyebrow { display: inline-block; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-blue); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { font-size: 2.1rem; letter-spacing: -0.03em; margin: 0 0 8px 0; }
+    .subtitle { color: var(--ink-secondary); font-size: 1.02rem; margin: 0 0 22px 0; max-width: 780px; line-height: 1.5; }
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .quick-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; background: #ffffff; border: var(--border); border-radius: 999px; text-decoration: none; color: var(--ink-primary); font-size: 0.82rem; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; }
+    .quick-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
+    .card { display: flex; flex-direction: column; justify-content: space-between; padding: 20px; background: var(--bg-card); border: var(--border); border-radius: 18px; box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .card.active:hover { transform: translateY(-3px); border-color: var(--accent-blue); }
+    .card.locked { opacity: 0.62; cursor: default; }
+    .wk-tag { font-family: var(--mono); font-size: 0.73rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 6px; }
+    .card.locked .wk-tag { color: var(--ink-secondary); }
+    .card.holiday .wk-tag { color: var(--warning-ink); }
+    .card h3 { margin: 0 0 6px 0; font-size: 1.06rem; letter-spacing: -0.02em; line-height: 1.3; }
+    .card p { margin: 0 0 14px 0; font-size: 0.84rem; color: var(--ink-secondary); line-height: 1.45; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pill { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-blue); }
+    .card.locked .pill { background: rgba(0,0,0,0.06); color: var(--ink-secondary); }
+    .card.holiday .pill { background: var(--warning-soft); color: var(--warning-ink); }
+    .clo-tag { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-secondary); }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 0; background: var(--bg-canvas); color: var(--ink-primary);
-      font-family: var(--font-display); line-height: 1.5;
-    }
+    body { line-height: 1.55; background: radial-gradient(ellipse at top left,#e8f2fd,transparent 50%), var(--bg-canvas); }
+    h1 { font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.12; }
+    h2 { margin: 0 0 .65rem; letter-spacing: -.025em; }
+    .intro,.overview { margin-bottom: 1.6rem; padding: clamp(1rem,3vw,2rem); border: var(--border); border-radius: 22px; background: var(--bg-card); box-shadow: var(--shadow); }
+    .intro { border-inline-start: 4px solid #0071e3; }
+    .eyebrow { color: #005ebd; margin-top: 0; }
+    .subtitle { margin-bottom: .85rem; }
+    .course-info { margin: 0 0 1rem; }
+    .quick-bar { margin-bottom: 0; }
+    .quick-btn.primary { background: #0066cc; color: white; }
+    .quick-btn.primary:hover { background: #0055ad; }
+    .overview p,.schedule-intro { color: var(--ink-secondary); margin: .85rem 0 0; }
+    .schedule-intro { margin: 0 0 .9rem; }
+    .grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,265px),1fr)); }
+    .card.locked { opacity: 1; }
+    .card { min-width: 0; overflow-wrap: anywhere; }
+    .exam { --event-ink: #712635; --event-bg: #fff1f3; --event-line: #e6b9c3; }
+    .holiday { --event-ink: #784405; --event-bg: #fff5e4; --event-line: #e7cc9d; }
+    .card.exam,.card.holiday { border: 1px solid var(--event-line); border-inline-start: 4px solid var(--event-ink); background: var(--event-bg); }
+    .card.exam .wk-tag,.card.holiday .wk-tag { color: var(--event-ink); }
+    .card.exam .pill,.card.holiday .pill { color: white; background: var(--event-ink); }
+    .card.active .wk-tag,.card.active .pill { color: #005ebd; }
+    [id] { scroll-margin-top: 1rem; }
+    :focus-visible { outline: 3px solid #005ebd; outline-offset: 3px; }
+    .card:target { outline: 3px solid var(--event-ink,#005ebd); outline-offset: 3px; }
+    @media (max-width: 540px) { body { padding: 1rem .75rem 2rem; } }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.active:hover { transform: none; } }
 
-    .container { max-width: 1160px; margin: 0 auto; padding: 28px 18px 80px 18px; }
-    .hero-card {
-      background: var(--bg-glass); border: var(--border-hairline); border-radius: var(--radius-xl);
-      padding: 2rem; box-shadow: var(--shadow-ambient); margin-bottom: 1.75rem;
-    }
-    .eyebrow {
-      display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-blue);
-      background: var(--accent-blue-soft); padding: 4px 11px; border-radius: 999px; margin-bottom: 0.65rem;
-    }
-    h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; margin: 0 0 0.5rem 0; }
-    .hero-meta {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem;
-      font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary);
-    }
-    .meta-pill {
-      background: #ffffff; border: var(--border-hairline); padding: 5px 11px; border-radius: 999px;
-    }
-
-    .quick-launch {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.25rem;
-    }
-    .launch-btn {
-      text-decoration: none; font-weight: 600; font-size: 0.85rem;
-      padding: 9px 16px; border-radius: 999px; background: var(--accent-blue); color: #ffffff;
-    }
-    .launch-btn.secondary {
-      background: #ffffff; color: var(--ink-primary); border: var(--border-hairline);
-    }
-
-    .week-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.1rem;
-    }
-    .week-card {
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: var(--bg-glass); border: var(--border-hairline); border-radius: var(--radius-md);
-      padding: 1.3rem; text-decoration: none; color: inherit;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03); transition: transform 0.16s ease, border-color 0.16s ease;
-    }
-    .week-card.active-week {
-      background: #ffffff; border: 1.5px solid rgba(0, 113, 227, 0.35);
-    }
-    .week-card.active-week:hover {
-      transform: translateY(-3px); border-color: var(--accent-blue);
-      box-shadow: 0 14px 30px rgba(0, 113, 227, 0.12);
-    }
-    .week-card.upcoming-week { opacity: 0.86; cursor: default; }
-    .week-card.holiday-week { background: rgba(255, 249, 238, 0.9); border-color: rgba(255, 149, 0, 0.3); }
-    .week-card.exam-week { background: rgba(255, 244, 244, 0.92); border-color: rgba(255, 59, 48, 0.28); }
-
-    .card-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 0.55rem;
-    }
-    .week-num { font-weight: 700; color: var(--accent-blue); }
-    .status-badge { font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.68rem; }
-    .badge-live { background: var(--success-soft); color: var(--success); }
-    .badge-upcoming { background: rgba(0,0,0,0.06); color: var(--ink-secondary); }
-    .badge-holiday { background: var(--warning-soft); color: var(--warning); }
-    .badge-exam { background: var(--danger-soft); color: var(--danger); }
-
-    .week-card h3 { font-size: 1.04rem; margin: 0 0 0.45rem 0; letter-spacing: -0.02em; }
-    .week-card p { font-size: 0.83rem; color: var(--ink-secondary); margin: 0 0 0.85rem 0; }
-    .card-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-top: 0.65rem; border-top: 1px solid rgba(0,0,0,0.06);
-      font-family: var(--font-mono); font-size: 0.71rem; color: var(--ink-secondary);
-    }
+    .student-steps,.tools-list { padding-inline-start: 1.35rem; max-width: 72ch; }
+    .student-steps li,.tools-list li { margin: .55rem 0; }
+    .overview h3 { margin: 1.25rem 0 .4rem; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero-card">
-      <div class="eyebrow">CHULALONGKORN SCHOOL OF INTEGRATED INNOVATION &bull; 5602107</div>
-      <h1>Data Ecosystem and Algorithmic Thinking</h1>
-      <p style="color: var(--ink-secondary); max-width: 780px; margin: 0;">
-        Second Semester AY 2026 (January – April 2027) &bull; Tuesdays 13:00–16:00, CSII Digital Auditorium &bull; Dr. Jing Tang.
-        Complete each weekly interactive lecture, hands-on lab, and randomized concept quiz, then upload your lab deliverables and PDF score receipt to <strong>MyCourseVille</strong>.
-      </p>
-      <div class="hero-meta">
-        <span class="meta-pill">3 Credits (3-0-6)</span>
-        <span class="meta-pill">17-Week Semester Roadmap</span>
-        <span class="meta-pill">Published Modules: Weeks 01–03</span>
-        <span class="meta-pill">LMS: MyCourseVille</span>
-      </div>
-      <div class="quick-launch">
-        <a class="launch-btn" href="./week03.html">Open Week 03 (Latest) &rarr;</a>
-        <a class="launch-btn secondary" href="./week02.html">Week 02: Data Flow &amp; DFD</a>
-        <a class="launch-btn secondary" href="./week01.html">Week 01: Startup Data Thinking</a>
-      </div>
+  <main class="container">
+    <header class="intro">
+      <p class="eyebrow">5602107 · CSII · Semester 2, AY2026</p>
+      <h1>Data Ecosystem &amp; Algorithmic Thinking</h1>
+      <p class="subtitle">How do you turn a purchase, a survey response, or an app event into evidence for a startup decision? This first-year course follows data from collection and storage through analysis and action. You’ll work in Excel, query with SQL, and use Python to build a process someone else can rerun and check.</p>
+      <p class="course-info"><strong>Tuesdays, 9:00–12:00</strong> · CSII Digital Auditorium · Instructor Jing Tang</p>
+      <nav class="quick-bar" aria-label="Course links">
+        <a class="quick-btn primary" href="./week01.html">Open Week 01 &rarr;</a>
+        <a class="quick-btn" href="#schedule">Full schedule</a>
+        <a class="quick-btn" href="https://github.com/jingt-chula/data-ecosystem" target="_blank" rel="noopener">Course repository &nearr;</a>
+      </nav>
     </header>
 
-    <main class="week-grid" id="semester-grid"></main>
-  </div>
+    <section class="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">How the course works</h2>
+      <ol class="student-steps">
+        <li><strong>Study the interactive lecture.</strong> Open the weekly HTML module, work through the examples, and answer the interactive questions to check your understanding.</li>
+        <li><strong>Complete the lab.</strong> Follow the weekly instructions and use the software listed for that lab. Save your work in the requested format.</li>
+        <li><strong>Take the quiz and submit your receipt.</strong> Complete the Concept Quiz in the weekly module, download your results as a PDF, and upload the PDF to the assigned activity in MyCourseVille.</li>
+      </ol>
+      <h3>Main software</h3>
+      <ul class="tools-list">
+        <li><strong>Excel for Microsoft 365</strong> for spreadsheet tables, conversion calculations, and charts.</li>
+        <li><strong>draw.io</strong> for data-flow diagrams, schemas, and flowcharts.</li>
+        <li><strong>PostgreSQL Playground</strong> for regular SQL practice and <strong>Supabase</strong> for the guided cloud database lab.</li>
+        <li><strong>Google Colab</strong> for Python notebooks and <strong>Google Drive</strong> for notebook and data storage.</li>
+        <li><strong>MyCourseVille</strong> for announcements, assignment instructions, deadlines, and submissions.</li>
+      </ul>
+    </section>
 
-  <script>
-    const WEEKS = [
-      {
-        num: "WEEK 01", date: "05-Jan-27", status: "live", href: "./week01.html",
-        title: "Data Thinking for Startups & Innovation",
-        desc: "Lab: Use an Excel structured table to calculate conversion. Define the event, denominator, and time window.",
-        clos: "CLO1, CLO2"
-      },
-      {
-        num: "WEEK 02", date: "12-Jan-27", status: "live", href: "./week02.html",
-        title: "Modern Data Ecosystems & Data Flow",
-        desc: "Lab: Map a startup data flow in draw.io. Identify cloud DB, API, warehouse, batch vs. near-real-time, and access controls.",
-        clos: "CLO1"
-      },
-      {
-        num: "WEEK 03", date: "19-Jan-27", status: "live", href: "./week03.html",
-        title: "Data Structures, Relationships & Formats",
-        desc: "Lab: Compare CSV & JSON event logs. Model users, orders & events in Excel/draw.io. Milestone 1: metric, data map & schema.",
-        clos: "CLO1, CLO2"
-      },
-      {
-        num: "WEEK 04", date: "26-Jan-27", status: "upcoming",
-        title: "Relational and Cloud Databases",
-        desc: "Lab: Explore instructor-provisioned sample data in Supabase Table Editor & SQL Editor. Practice SELECT, WHERE & DISTINCT.",
-        clos: "CLO2, CLO3"
-      },
-      {
-        num: "WEEK 05", date: "02-Feb-27", status: "upcoming",
-        title: "Business Metrics and SQL Aggregation",
-        desc: "Lab: Use COUNT, SUM, AVG, GROUP BY, HAVING & ORDER BY in PostgreSQL Playground. Reconcile revenue by channel with Excel.",
-        clos: "CLO3, CLO5"
-      },
-      {
-        num: "WEEK 06", date: "09-Feb-27", status: "upcoming",
-        title: "Data Integration and Joins",
-        desc: "Lab: Practice INNER JOIN & LEFT JOIN in PostgreSQL. Check unmatched users & duplicates. Milestone 2: SQL & checked CSV snapshot.",
-        clos: "CLO2, CLO3"
-      },
-      {
-        num: "WEEK 07", date: "16-Feb-27", status: "upcoming",
-        title: "Algorithmic Thinking & Business Decision Logic",
-        desc: "Lab: Draw and trace a threshold rule and short loop. Verify AI-generated SQL against hand-calculated results. Midterm review.",
-        clos: "CLO2–CLO4"
-      },
-      {
-        num: "WEEK 08", date: "23-Feb-27", status: "exam",
-        title: "Midterm Written Examination",
-        desc: "Closed-book written exam covering data ecosystems, relational schemas, SQL queries on paper, and algorithm tracing.",
-        clos: "20% Grade"
-      },
-      {
-        num: "WEEK 09", date: "02-Mar-27", status: "upcoming",
-        title: "Python Notebooks, APIs and JSON",
-        desc: "Lab: Load Week 6 CSV in Google Colab. Inspect and filter a pandas DataFrame and parse a public API / saved JSON payload.",
-        clos: "CLO3, CLO4"
-      },
-      {
-        num: "WEEK 10", date: "09-Mar-27", status: "upcoming",
-        title: "Data Cleaning, Quality & Reproducibility",
-        desc: "Lab: Use pandas to check types, missing values & duplicates. Milestone 3: rerunnable cleaning notebook and quality log.",
-        clos: "CLO2, CLO4–CLO6"
-      },
-      {
-        num: "WEEK 11", date: "16-Mar-27", status: "upcoming",
-        title: "Descriptive & Diagnostic Product Analytics",
-        desc: "Lab: Use pandas to compare funnel conversion and retention across defined cohorts and time windows.",
-        clos: "CLO5"
-      },
-      {
-        num: "WEEK 12", date: "23-Mar-27", status: "upcoming",
-        title: "Visualization & Evidence-Based Storytelling",
-        desc: "Lab: Create a labeled chart in Excel or seaborn. Compare chart encodings and document analytical limitations.",
-        clos: "CLO5"
-      },
-      {
-        num: "WEEK 13", date: "30-Mar-27", status: "upcoming",
-        title: "Predictive Thinking & Integrated Data Pipeline",
-        desc: "Lab: Compute moving averages & test decision rules. Milestone 4: submit SQL, data snapshot, notebook, chart & recommendation.",
-        clos: "CLO1–CLO6"
-      },
-      {
-        num: "WEEK 14", date: "06-Apr-27", status: "holiday",
-        title: "No Class — Chakri Memorial Day",
-        desc: "National public holiday (make-up session to be scheduled if required).",
-        clos: "Holiday"
-      },
-      {
-        num: "WEEK 15", date: "13-Apr-27", status: "holiday",
-        title: "No Class — Songkran Festival",
-        desc: "National public holiday (make-up session to be scheduled if required).",
-        clos: "Holiday"
-      },
-      {
-        num: "WEEK 16", date: "20-Apr-27", status: "exam",
-        title: "Final Practical Lab Examination",
-        desc: "Independent end-to-end data pipeline build in an approved controlled environment.",
-        clos: "10% Grade"
-      },
-      {
-        num: "WEEK 17", date: "27-Apr-27", status: "exam",
-        title: "Final Written Examination",
-        desc: "Comprehensive, closed-book written examination across all course learning outcomes.",
-        clos: "20% Grade"
-      }
-    ];
-
-    const grid = document.getElementById('semester-grid');
-    grid.innerHTML = WEEKS.map(w => {
-      const isLive = w.status === 'live';
-      const cardClass = isLive ? 'week-card active-week'
-        : w.status === 'holiday' ? 'week-card holiday-week'
-        : w.status === 'exam' ? 'week-card exam-week'
-        : 'week-card upcoming-week';
-
-      const badgeClass = isLive ? 'status-badge badge-live'
-        : w.status === 'holiday' ? 'status-badge badge-holiday'
-        : w.status === 'exam' ? 'status-badge badge-exam'
-        : 'status-badge badge-upcoming';
-
-      const badgeText = isLive ? 'OPEN MODULE →'
-        : w.status === 'holiday' ? 'PUBLIC HOLIDAY'
-        : w.status === 'exam' ? 'EXAMINATION'
-        : 'UPCOMING';
-
-      const tag = isLive ? 'a' : 'div';
-      const hrefAttr = isLive ? ` href="${w.href}"` : '';
-
-      return `<${tag} class="${cardClass}"${hrefAttr}>
+    <section id="schedule" aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Weekly schedule</h2>
+      <p class="schedule-intro">January–April 2027. Open released modules for lectures, labs, and quizzes. Check MyCourseVille for confirmed exam dates, make-up sessions, and schedule changes.</p>
+    <div class="grid">
+      <a class="card active" id="week-01" href="./week01.html">
         <div>
-          <div class="card-top">
-            <span class="week-num">${w.num} &bull; ${w.date}</span>
-            <span class="${badgeClass}">${badgeText}</span>
-          </div>
-          <h3>${w.title}</h3>
-          <p>${w.desc}</p>
+          <div class="wk-tag">WEEK 01 // AVAILABLE · 5 JAN 2027</div>
+          <h3>Data Thinking for Startups &amp; Innovation</h3>
+          <p>Trace a purchase from checkout to decision. Define the conversion event, denominator, and time window, then check the rate with the 156-row Excel lab.</p>
         </div>
         <div class="card-footer">
-          <span>${w.clos}</span>
-          <span>${isLive ? 'Lecture &bull; Lab &bull; Quiz' : w.date}</span>
+          <span class="pill">Open Module &rarr;</span>
+          <span class="clo-tag">CLOs 1, 2</span>
         </div>
-      </${tag}>`;
-    }).join('');
-  </script>
+      </a>
+
+      <a class="card active" id="week-02" href="./week02.html">
+        <div>
+          <div class="wk-tag">WEEK 02 // AVAILABLE · 12 JAN 2027</div>
+          <h3>Modern Data Ecosystems &amp; Data Flow</h3>
+          <p>Follow one order through an API, cloud database, and warehouse. Compare batch and near-real-time delivery, then map both paths and an access control in draw.io.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Open Module &rarr;</span>
+          <span class="clo-tag">CLO 1</span>
+        </div>
+      </a>
+
+      <a class="card active" id="week-03" href="./week03.html">
+        <div>
+          <div class="wk-tag">WEEK 03 // AVAILABLE · 19 JAN 2027</div>
+          <h3>Data Structures, Relationships &amp; Formats</h3>
+          <p>Compare the same events in CSV and JSON, model users, orders and events, and audit IDs. <strong>Milestone 1.</strong></p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Open Module &rarr;</span>
+          <span class="clo-tag">CLOs 1, 2</span>
+        </div>
+      </a>
+
+      <a class="card active" id="week-04" href="./week04.html">
+        <div>
+          <div class="wk-tag">WEEK 04 // AVAILABLE · 26 JAN 2027</div>
+          <h3>Relational &amp; Cloud Databases</h3>
+          <p>Read a warehouse ER diagram, inspect tables in Supabase, and use <code>SELECT</code>, <code>WHERE</code>, and <code>DISTINCT</code> to answer questions in PostgreSQL.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Open Module &rarr;</span>
+          <span class="clo-tag">CLOs 2, 3</span>
+        </div>
+      </a>
+
+      <a class="card active" id="week-05" href="./week05.html">
+        <div>
+          <div class="wk-tag">WEEK 05 // AVAILABLE · 2 FEB 2027</div>
+          <h3>Business Metrics &amp; SQL Aggregation</h3>
+          <p>Compare paid orders and recorded revenue by channel with SQL aggregation, then reconcile a count in Excel.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Open Module &rarr;</span>
+          <span class="clo-tag">CLOs 3, 5</span>
+        </div>
+      </a>
+
+      <div class="card locked" id="week-06">
+        <div>
+          <div class="wk-tag">WEEK 06 // UPCOMING · 9 FEB 2027</div>
+          <h3>Data Integration &amp; Joins</h3>
+          <p>Practice <code>INNER JOIN</code> and <code>LEFT JOIN</code>; check unmatched users and duplicate counts. <strong>Milestone 2.</strong></p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLOs 2, 3</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-07">
+        <div>
+          <div class="wk-tag">WEEK 07 // UPCOMING · 16 FEB 2027</div>
+          <h3>Algorithmic Thinking &amp; Business Decision Logic</h3>
+          <p>Trace threshold rules and loops; verify a supplied AI-generated SQL query against a hand-calculated result; midterm review.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLOs 2–4</span>
+        </div>
+      </div>
+
+      <div class="card exam" id="week-08">
+        <div>
+          <div class="wk-tag">WEEK 08 // EXAM · 23 FEB 2027</div>
+          <h3>Midterm Written Examination</h3>
+          <p>Data ecosystems, schemas, SQL on paper and algorithm tracing.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Midterm</span>
+          <span class="clo-tag">CLOs 1–4</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-09">
+        <div>
+          <div class="wk-tag">WEEK 09 // UPCOMING · 2 MAR 2027</div>
+          <h3>Python Notebooks, APIs &amp; JSON</h3>
+          <p>Load the Week 6 CSV in Colab; inspect and filter a DataFrame; read public API JSON or a saved copy.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLOs 3, 4</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-10">
+        <div>
+          <div class="wk-tag">WEEK 10 // UPCOMING · 9 MAR 2027</div>
+          <h3>Data Cleaning, Quality &amp; Reproducibility</h3>
+          <p>Check types, missing values and duplicates with pandas; record row counts and test a decision rule. <strong>Milestone 3.</strong></p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLOs 2, 4–6</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-11">
+        <div>
+          <div class="wk-tag">WEEK 11 // UPCOMING · 16 MAR 2027</div>
+          <h3>Descriptive &amp; Diagnostic Product Analytics</h3>
+          <p>Compare funnel conversion and retention across defined groups and time windows.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLO 5</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-12">
+        <div>
+          <div class="wk-tag">WEEK 12 // UPCOMING · 23 MAR 2027</div>
+          <h3>Visualization &amp; Evidence-Based Storytelling</h3>
+          <p>Create a labeled chart in Excel or seaborn; compare chart choices and explain a limitation.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLO 5</span>
+        </div>
+      </div>
+
+      <div class="card locked" id="week-13">
+        <div>
+          <div class="wk-tag">WEEK 13 // UPCOMING · 30 MAR 2027</div>
+          <h3>Predictive Thinking &amp; Integrated Data Pipeline</h3>
+          <p>Calculate a moving average, test a decision rule, rerun the pipeline and peer-check evidence. <strong>Milestone 4.</strong></p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Module pending</span>
+          <span class="clo-tag">CLOs 1–6</span>
+        </div>
+      </div>
+
+      <div class="card holiday" id="week-14">
+        <div>
+          <div class="wk-tag">WEEK 14 // HOLIDAY · 6 APR 2027</div>
+          <h3>Chakri Memorial Day</h3>
+          <p>No class; make-up session if required.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">No Class</span>
+          <span class="clo-tag">&mdash;</span>
+        </div>
+      </div>
+
+      <div class="card holiday" id="week-15">
+        <div>
+          <div class="wk-tag">WEEK 15 // HOLIDAY · 13 APR 2027</div>
+          <h3>Songkran Festival</h3>
+          <p>No class; make-up session if required.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">No Class</span>
+          <span class="clo-tag">&mdash;</span>
+        </div>
+      </div>
+
+      <div class="card exam" id="week-16">
+        <div>
+          <div class="wk-tag">WEEK 16 // EXAM · 20 APR 2027</div>
+          <h3>Final Practical Lab Examination</h3>
+          <p>Independent data pipeline in a controlled environment.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Final practical</span>
+          <span class="clo-tag">CLOs 2–6</span>
+        </div>
+      </div>
+
+      <div class="card exam" id="week-17">
+        <div>
+          <div class="wk-tag">WEEK 17 // EXAM · 27 APR 2027</div>
+          <h3>Final Written Examination</h3>
+          <p>Comprehensive, closed book.</p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">Final written</span>
+          <span class="clo-tag">CLOs 1–6</span>
+        </div>
+      </div>
+    </div>
+    </section>
+  </main>
 </body>
 </html>

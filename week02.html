@@ -28,7 +28,7 @@
 
   <!-- jsPDF & Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
 
   <style>
     :root {
@@ -305,8 +305,19 @@
       .stage-container { padding: 0 !important; }
       .tab-panel { display: none !important; }
       #panel-quiz { display: block !important; }
+      #panel-quiz > .glass-card:first-child, #quiz-questions-container { display: none !important; }
       .glass-card { box-shadow: none !important; border: 1px solid #ccc !important; }
     }
+    .week2-note { border-inline-start: 3px solid #1260ac; background: #eef5fc; padding: .8rem 1rem; border-radius: 0 .6rem .6rem 0; }
+    .week2-path { margin: 1rem 0; padding: 1rem; background: #f2f6fb; border: 1px solid #cfdeed; border-radius: 14px; }
+    .week2-path li { margin: .5rem 0; }
+    .handoff-roles dt { margin-top: .8rem; font-weight: 700; }
+    .handoff-roles dd { margin: .2rem 0 .65rem; }
+    .week2-source { font-size: .8rem; color: var(--ink-secondary); }
+    :focus-visible { outline: 3px solid #005ebd; outline-offset: 3px; }
+    .split-grid > *, .grid-4 > * { min-width: 0; }
+    .table-wrap { max-width: 100%; }
+    a { color: #005ebd; }
   </style>
 </head>
 <body>
@@ -387,7 +398,7 @@
   }
   </script>
 
-  <canvas id="webgl-bg"></canvas>
+  
 
   <header class="top-bar">
     <div class="nav-left">
@@ -417,7 +428,7 @@
       <div class="glass-card">
         <div class="eyebrow" data-editable>5602107 // WEEK 02 // 12-JAN-27 // CLO 1</div>
         <h1 data-editable>Modern Data Ecosystems &amp; Data Flow</h1>
-        <p data-editable>How startup actors, API gateways, operational cloud databases, analytical warehouses, and access controls connect raw product events to business decisions.</p>
+        <p data-editable>Which data needs to reach the team now, and which can wait? In Week 1 you checked who counted as a buyer and whether a late event changed conversion. This week you map the path that produces the number and choose how quickly each part needs to run.</p>
 
         <div class="subpill-bar">
           <button class="subpill-btn active" onclick="switchLectureSub('lec-1', this)">1.1 Data Ecosystems &amp; Roles</button>
@@ -426,6 +437,8 @@
           <button class="subpill-btn" onclick="switchLectureSub('lec-4', this)">1.4 DFD Rules &amp; Visual Explorer</button>
         </div>
 
+        <p class="week2-note"><strong>By the end of class</strong> you’ll be able to trace an event from source to user, explain where an API, operational database and warehouse fit, and label one access control and two delivery cadences on a draw.io map.</p>
+
         <!-- SUB-VIEW 1.1: DATA ECOSYSTEMS & DUAL ROLES -->
         <div id="lec-1" class="lec-subview">
           <div class="split-grid">
@@ -433,12 +446,8 @@
               <h2 data-editable>1.1 What Is a Data Ecosystem?</h2>
               <p data-editable>A <strong>data ecosystem</strong> is the interconnected environment where data is generated, ingested, transformed, stored, governed, and acted upon across four pillars: <strong>People, Technology, Processes, and Data</strong>.</p>
 
-              <div class="formula-box">
-                $$\mathcal{E} = \langle \mathcal{A}_{\text{actors}},\; \mathcal{P}_{\text{pipelines}},\; \mathcal{S}_{\text{stores}},\; \mathcal{G}_{\text{governance}} \rangle$$
-                <div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:6px;">
-                  Data never creates value alone—value emerges when actors exchange validated signals across connected workflows.
-                </div>
-              </div>
+              <p>In a food-ordering app, the customer submits an order, staff use the order details to prepare it, and the customer receives a status update. The same person can supply data in one step and use data in another.</p>
+              <p><strong>Input → process → output.</strong> A <em>selected-items request</em> goes into <em>validate order</em>. The process returns an <em>order confirmation</em>. Those labels tell you what moves, what changes, and who receives it.</p>
 
               <div class="callout-pill">
                 <span>📌</span>
@@ -484,12 +493,13 @@
           <div class="split-grid">
             <div>
               <h2>1.2 Data Flow: Batch vs. Near-Real-Time</h2>
+              <p><strong>Predict first.</strong> Which needs fresh data sooner: confirming that an item is still in stock or comparing yesterday’s sales across stores? Now use the simulator to see how a longer interval changes the time available for a decision.</p>
               <p><strong>Data flow</strong> traces how data moves from <strong>Input &rarr; Process &rarr; Output</strong>—answering where data starts, how it transforms, and who consumes the output.</p>
 
               <div class="formula-box">
                 $$L_{\text{total}} = T_{\text{collect}} + T_{\text{ingest}} + T_{\text{process}} + T_{\text{serve}}$$
                 <div style="font-size:0.82rem; color:var(--ink-secondary); margin-top:6px;">
-                  When decision window <span class="math-nowrap">($W_{\text{decision}}$)</span> is shorter than <span class="math-nowrap">($L_{\text{total}}$)</span>, late data causes errors, delays, and wrong decisions.
+                  Total latency is the time between the source event and the result reaching its user. The simulator simplifies this to a full interval of waiting plus estimated processing time, and it uses an inclusive deadline.
                 </div>
               </div>
 
@@ -498,7 +508,7 @@
                   <thead>
                     <tr>
                       <th>Mode</th>
-                      <th>Cadence</th>
+                      <th>Example cadence</th>
                       <th>Startup Use Case</th>
                     </tr>
                   </thead>
@@ -515,7 +525,7 @@
                     </tr>
                     <tr>
                       <td><strong>Near-Real-Time</strong></td>
-                      <td>&lt; 1 second</td>
+                      <td>Seconds, depending on the decision target</td>
                       <td>Payment fraud blocking, driver dispatch &amp; surge pricing</td>
                     </tr>
                   </tbody>
@@ -526,10 +536,10 @@
             <div class="formula-box" style="margin:0;">
               <span class="eyebrow">INTERACTIVE PIPELINE SIMULATOR</span>
               <h3>End-to-End Latency &amp; SLA Check</h3>
-              <p style="font-size:0.84rem;">Adjust ingestion interval and peak event burst to test whether your pipeline meets the business SLA.</p>
+              <p style="font-size:0.84rem;">This classroom model uses a full interval of waiting plus a small estimated processing delay. Start with the 60-second rider-dispatch example. Predict whether a 30-second batch and then a five-minute batch meet the target. The processing estimate is illustrative.</p>
 
               <div class="control-group">
-                <label><span>Business Scenario SLA</span><span id="sim-sla-label">Fraud Block (&lt; 2s)</span></label>
+                <label for="sim-scenario"><span>Business Scenario SLA</span><span id="sim-sla-label">Fraud Block (≤ 2s)</span></label>
                 <select id="sim-scenario" class="apple-select" onchange="updateFlowSim()" style="margin:0;">
                   <option value="2">Payment Fraud Blocking (SLA: 2 sec)</option>
                   <option value="60">Live Rider Dispatch &amp; ETA (SLA: 60 sec)</option>
@@ -539,12 +549,12 @@
               </div>
 
               <div class="control-group">
-                <label><span>Ingestion Interval <span class="math-nowrap">($T_{\text{ingest}}$)</span></span><span id="sim-cadence-val">1 sec (Streaming)</span></label>
+                <label for="sim-cadence"><span>Ingestion Interval <span class="math-nowrap">($T_{\text{ingest}}$)</span></span><span id="sim-cadence-val">1 sec (Streaming)</span></label>
                 <input type="range" id="sim-cadence" min="0" max="4" step="1" value="0" oninput="updateFlowSim()">
               </div>
 
               <div class="control-group">
-                <label><span>Peak Event Burst <span class="math-nowrap">($\lambda$)</span></span><span id="sim-burst-val">2,500 events/s</span></label>
+                <label for="sim-burst"><span>Peak Event Rate <span class="math-nowrap">($\lambda$)</span></span><span id="sim-burst-val">2,500 events/s</span></label>
                 <input type="range" id="sim-burst" min="500" max="10000" step="500" value="2500" oninput="updateFlowSim()">
               </div>
 
@@ -570,34 +580,59 @@
         <!-- SUB-VIEW 1.3: MODERN CLOUD STACK & GOVERNANCE -->
         <div id="lec-3" class="lec-subview" style="display:none;">
           <h2>1.3 Where Cloud DBs, APIs, Warehouses &amp; Access Controls Fit</h2>
-          <p>Modern startups decouple <strong>live operational transactions (OLTP)</strong> from <strong>historical analytical workloads (OLAP)</strong> and enforce <strong>governance gates</strong> at every boundary.</p>
+          <p>The same order supports two jobs. Checkout needs the current inventory and order status. Tomorrow’s sales report needs a consistent set of records from many orders. Follow both paths before labeling your diagram.</p>
+          <figure class="week2-path">
+            <figcaption><strong>One order, two data paths</strong></figcaption>
+            <ol>
+              <li><strong>Shared source.</strong> The customer’s checkout app sends an order request to the <strong>API</strong>, which accepts the request in a defined format and checks who can use it.</li>
+              <li><strong>Operational path · near-real-time.</strong> The order process reads stock and writes the confirmed order in the <strong>cloud operational database</strong>. The customer receives the confirmation promptly.</li>
+              <li><strong>Reporting path · daily batch.</strong> A scheduled export takes completed orders, removes customer contact details, and loads selected fields into the <strong>warehouse</strong>. Authorized analysts use it for daily sales totals.</li>
+            </ol>
+          </figure>
+          <section class="week2-path" aria-labelledby="handoff-title">
+            <h3 id="handoff-title">What happens at each handoff?</h3>
+            <p>Return to the <a href="./week01.html#lec-0">Week 1 showcase purchase</a>. The two paths above explain why the data moves. This breakdown shows which component does the work and what you can label on your map.</p>
+            <dl class="handoff-roles">
+              <dt>Application server and API</dt>
+              <dd>The app sends a checkout request through the API. The server checks the request. Once the purchase is recorded, its event includes an ID and an occurrence timestamp. On your map, label the process <em>Validate order</em> and the flow <em>Order request</em>.</dd>
+              <dt>Message broker</dt>
+              <dd>A broker queues a purchase event for downstream processing. A delay can leave a dashboard temporarily incomplete, and a retry can deliver the same event twice. Label the flow <em>Purchase event</em> and mark its delivery cadence.</dd>
+              <dt>Data grid agent or integration process</dt>
+              <dd>In the Week 1 example, the agent standardizes timestamps, checks IDs, and routes records. In a logical data-flow diagram, use an action label such as <em>Validate and route purchase events</em>. A repeat delivery with the same event ID should count once.</dd>
+              <dt>Operational database, files, and search</dt>
+              <dd>The relational database keeps order records. A file repository can hold attachments or exports, while Elasticsearch can index feedback for search. The sales count comes from reconciled order records. In your lab, include a file repository or search index only if your case uses one.</dd>
+              <dt>Warehouse, dashboard, and access</dt>
+              <dd>A scheduled process can copy selected fields into the warehouse for reporting. An analyst checks source counts against the dashboard and uses a restricted reporting view. For the lab, mark who can read that view and which fields stay restricted.</dd>
+            </dl>
+          </section>
+          <p class="week2-note"><strong>Check the handoff.</strong> If a payment confirmation arrives twice, match it to the existing order or event ID before counting sales. Give the sales analyst access to the reporting view needed for that job.</p>
 
           <div class="grid-4" style="margin-top: 1rem;">
             <div class="formula-box" style="margin:0;">
               <span class="badge-tag badge-blue">1. API GATEWAY</span>
               <h3 style="margin-top:8px;">Ingestion &amp; Auth</h3>
-              <p style="font-size:0.83rem; margin-bottom:0;">REST / GraphQL / Webhook endpoints validate JSON payloads, verify API keys/JWTs, and rate-limit traffic.</p>
+              <p style="font-size:0.83rem; margin-bottom:0;">An API is an interface for exchanging requests and responses between systems. A checkout API can check the format of an order and validate access before passing it to the order process.</p>
             </div>
             <div class="formula-box" style="margin:0;">
               <span class="badge-tag badge-green">2. CLOUD DB (OLTP)</span>
               <h3 style="margin-top:8px;">Operational State</h3>
-              <p style="font-size:0.83rem; margin-bottom:0;">PostgreSQL / Supabase stores live rows (users, orders, inventory) with fast single-record ACID writes.</p>
+              <p style="font-size:0.83rem; margin-bottom:0;">An operational database stores live rows such as orders and stock. The order process reads or updates them when a customer checks out.</p>
             </div>
             <div class="formula-box" style="margin:0;">
               <span class="badge-tag badge-purple">3. DATA WAREHOUSE</span>
               <h3 style="margin-top:8px;">Analytics (OLAP)</h3>
-              <p style="font-size:0.83rem; margin-bottom:0;">BigQuery / Snowflake aggregates millions of historical rows for BI dashboards and ML without slowing checkout.</p>
+              <p style="font-size:0.83rem; margin-bottom:0;">A warehouse keeps data ready for analysis across dates and sources. A reporting query can sum orders by day or product.</p>
             </div>
             <div class="formula-box" style="margin:0;">
               <span class="badge-tag badge-amber">4. GOVERNANCE GATE</span>
               <h3 style="margin-top:8px;">Access &amp; PDPA</h3>
-              <p style="font-size:0.83rem; margin-bottom:0;">Role-Based Access Control (RBAC), Row-Level Security (RLS), PII masking, and immutable audit logs.</p>
+              <p style="font-size:0.83rem; margin-bottom:0;">A role determines what a user may read or update. A reporting view can expose the fields required for analysis and keep customer contact details restricted.</p>
             </div>
           </div>
 
           <div class="callout-pill" style="margin-top: 1rem;">
             <span>🛡️</span>
-            <span><strong>Governance Rule (Thailand PDPA &amp; Startup Security):</strong> Never connect public BI dashboards directly to raw customer PII tables—route through a masked warehouse view with RBAC permissions.</span>
+            <span><strong>Access example.</strong> Support staff can view the contact details needed to resolve an order. Sales analysts see a restricted reporting view, and the public sees aggregate totals. Use synthetic data in your lab.</span>
           </div>
         </div>
 
@@ -606,7 +641,7 @@
           <div class="split-grid">
             <div>
               <h2>1.4 Data Flow Diagram (DFD) Rules</h2>
-              <p>A <strong>Data Flow Diagram</strong> maps logical movement of data (not software code or UI screens) using four standard Yourdon &amp; Coad symbols:</p>
+              <p>A <strong>data flow diagram (DFD)</strong> shows who sends and receives data, what transforms it, and where it is stored. Use a verb phrase for a process, such as <em>Validate order</em>, and a noun phrase for an arrow, such as <em>Order request</em>. Draw the logical flow first, then annotate the technology and cadence.</p>
 
               <div class="table-wrap">
                 <table class="clean-table">
@@ -667,6 +702,7 @@
             </div>
           </div>
         </div>
+        <p class="week2-source">Teaching sources · AY2026 syllabus, p. 3. <em>Data Ecosystems &amp; Data Flow</em>, slides 5–17 and 19–26. Cloud architecture and latency values are classroom examples.</p>
       </div>
     </section>
 
@@ -677,13 +713,15 @@
       <div class="glass-card">
         <div class="eyebrow">HANDS-ON LAB (70 MINS) // DRAW.IO &amp; ARCHITECTURE MAPPING // CLO 1</div>
         <h2 data-editable>Startup Data Flow &amp; Governance Mapping Lab</h2>
-        <p data-editable>Map a startup’s end-to-end data flow in <strong>draw.io</strong> (<code>app.diagrams.net</code>), identify where a <strong>cloud database</strong>, an <strong>API</strong>, and a <strong>warehouse</strong> fit, compare <strong>batch vs. near-real-time</strong> events, and mark an <strong>access control gate</strong>.</p>
+        <p data-editable>Map a startup’s end-to-end data flow in <strong>draw.io</strong> (<a href="https://app.diagrams.net/" target="_blank" rel="noopener">open diagrams.net</a>), identify where a <strong>cloud database</strong>, an <strong>API</strong>, and a <strong>warehouse</strong> fit, compare <strong>batch vs. near-real-time</strong> events, and mark an <strong>access control gate</strong>.</p>
 
         <div class="subpill-bar">
           <button class="subpill-btn active" onclick="switchLabSub('lab-brief', this)">2.1 Lab Brief &amp; Starter Template</button>
           <button class="subpill-btn" onclick="switchLabSub('lab-validator', this)">2.2 DFD Component &amp; Governance Audit</button>
           <button class="subpill-btn" onclick="switchLabSub('lab-deliverable', this)">2.3 Reflection &amp; MyCourseVille Checklist</button>
         </div>
+
+        <p class="week2-note"><strong>Lab sequence.</strong> Trace the worked ordering example, then draw your own registration or startup flow. Use the audit as a checkpoint before exporting your diagram.</p>
 
         <!-- LAB SUB 2.1 -->
         <div id="lab-brief" class="lab-subview">
@@ -692,9 +730,9 @@
               <span class="badge-tag badge-blue">PART A // GUIDED ORDERING PROCESS</span>
               <h3 style="margin-top:8px;">Quick-Commerce / Food Ordering Data Ecosystem</h3>
               <ol style="margin: 8px 0 0 18px; padding: 0; color: var(--ink-secondary); font-size: 0.88rem; line-height: 1.6;">
-                <li><strong>Customer</strong> places an order via Mobile App &rarr; <strong>API Gateway</strong> validates JWT auth token.</li>
+                <li><strong>Customer</strong> places an order via Mobile App &rarr; <strong>API Gateway</strong> checks the request and confirms the customer can place it.</li>
                 <li><strong>Order Processing</strong> checks product availability in <strong>Cloud OLTP DB (Inventory &amp; Orders)</strong> in near-real-time.</li>
-                <li><strong>Payment Gateway API</strong> verifies payment and sends confirmation back to Customer &amp; Restaurant.</li>
+                <li><strong>Payment Gateway API</strong> returns a payment status. The order process uses it to confirm the order to the customer and restaurant.</li>
                 <li><strong>Daily Batch ETL</strong> copies masked order records through an <strong>🔒 Access Control &amp; PII Masking Gate</strong> into the <strong>Cloud Data Warehouse</strong> for executive KPIs.</li>
               </ol>
             </div>
@@ -707,6 +745,7 @@
                 <span>📐</span>
                 <span><strong>Required Tags on Canvas:</strong> Label <code>[API]</code>, <code>[Cloud OLTP DB]</code>, <code>[Warehouse]</code>, <code>[Near-Real-Time]</code> vs. <code>[Batch]</code> arrows, and a <code>🔒 [Access Control]</code> gate.</span>
               </div>
+              <p class="week2-note"><strong>Test your map.</strong> Walk a classmate through one event. Point to where a duplicate would be caught, who can read the warehouse output, and what happens if the batch is late. Name a freshness target for each path and explain the choice in your reflection.</p>
               <button class="secondary-btn" onclick="downloadStarterDrawio()">Download Starter draw.io XML Template (.drawio)</button>
             </div>
           </div>
@@ -744,16 +783,16 @@
               <h3>Structured Lab Reflection &amp; Architecture Justification</h3>
               <p style="font-size:0.86rem;">Complete the four prompts below to generate your formatted Lab Reflection file to submit alongside your <strong>draw.io PNG</strong> on <strong>MyCourseVille</strong>.</p>
 
-              <label style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">1. SELECTED ECOSYSTEM &amp; PRIMARY ENTITIES</label>
+              <label for="ref-entities" style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">1. SELECTED ECOSYSTEM &amp; PRIMARY ENTITIES</label>
               <input type="text" id="ref-entities" class="apple-input" placeholder="e.g., Quick-Commerce App: Customer, Restaurant, Rider, Payment API...">
 
-              <label style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">2. CLOUD OLTP DB vs. DATA WAREHOUSE SEPARATION</label>
+              <label for="ref-storage" style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">2. CLOUD OLTP DB vs. DATA WAREHOUSE SEPARATION</label>
               <textarea id="ref-storage" class="apple-textarea" placeholder="Explain why live orders stay in Cloud OLTP DB while historical reporting moves to the Warehouse..."></textarea>
 
-              <label style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">3. BATCH vs. NEAR-REAL-TIME TRADEOFF</label>
+              <label for="ref-cadence" style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">3. BATCH vs. NEAR-REAL-TIME TRADEOFF</label>
               <textarea id="ref-cadence" class="apple-textarea" placeholder="Identify one flow requiring <2s streaming and one flow suited for daily batch ETL..."></textarea>
 
-              <label style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">4. ACCESS CONTROL &amp; GOVERNANCE GATE (PDPA / RBAC)</label>
+              <label for="ref-gov" style="font-family:var(--font-mono); font-size:0.72rem; font-weight:700;">4. ACCESS CONTROL &amp; GOVERNANCE GATE (PDPA / RBAC)</label>
               <textarea id="ref-gov" class="apple-textarea" placeholder="Where did you place your 🔒 Access Control gate and what PII risk does it prevent?"></textarea>
 
               <button class="primary-btn" onclick="downloadReflectionTxt()">Download Lab Reflection (.txt) for MyCourseVille</button>
@@ -785,11 +824,11 @@
       <div class="glass-card" style="max-width: 700px; margin: 0 auto 1.25rem auto;">
         <div class="eyebrow">CONCEPT CHECK &amp; SCORE RECEIPT // CLO 1</div>
         <h2>Student Details &amp; Randomized Quiz</h2>
-        <p style="font-size:0.86rem;">Enter your Full Name and Student ID below. Questions and options are shuffled uniquely per student. After answering, download your PDF receipt and upload it to <strong>MyCourseVille</strong>.</p>
+        <p style="font-size:0.86rem;">Enter your full name and student ID. Answer all six questions, download your results PDF, and upload it to the assigned activity in <strong>MyCourseVille</strong>. If the PDF download service is unavailable, the button opens the browser’s Save as PDF option.</p>
         <div style="margin-top: 10px;">
-          <label style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">FULL NAME</label>
+          <label for="input-name" style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">FULL NAME</label>
           <input type="text" id="input-name" class="apple-input" placeholder="e.g., Niran Wattana" oninput="syncStudent()">
-          <label style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">STUDENT ID</label>
+          <label for="input-id" style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">STUDENT ID</label>
           <input type="text" id="input-id" class="apple-input" placeholder="e.g., 66010942" oninput="syncStudent()">
         </div>
       </div>
@@ -933,7 +972,7 @@
       const procOverhead = +(0.25 + (burst / 10000) * 0.65).toFixed(2);
       const totalLat = +(step.sec + procOverhead).toFixed(2);
 
-      const slaNames = { '2': 'Fraud Block (< 2s)', '60': 'Rider Dispatch (< 60s)', '3600': 'Inventory Sync (< 1h)', '86400': 'Revenue Rollup (< 24h)' };
+      const slaNames = { '2': 'Fraud Block (≤ 2s)', '60': 'Rider Dispatch (≤ 60s)', '3600': 'Inventory Sync (≤ 1h)', '86400': 'Revenue Rollup (≤ 24h)' };
       document.getElementById('sim-sla-label').textContent = slaNames[String(sla)] || ('SLA: ' + sla + 's');
       document.getElementById('sim-cadence-val').textContent = step.label;
       document.getElementById('sim-burst-val').textContent = burst.toLocaleString() + ' events/s';
@@ -945,12 +984,9 @@
       statusEl.textContent = pass ? 'PASS' : 'SLA BREACH';
       statusEl.style.color = pass ? '#167c27' : '#b91c1c';
 
-      if (window.orbMat) {
-        window.orbMat.color.setHex(pass ? 0x0071e3 : 0xff3b30);
-      }
 
       document.getElementById('sim-advice').innerHTML = pass
-        ? '<span>✅</span><span><strong>SLA Met (' + totalLat + 's &le; ' + sla + 's):</strong> ' + step.arch + ' handles ' + burst.toLocaleString() + ' events/s within the decision window.</span>'
+        ? '<span>✅</span><span><strong>SLA Met (' + totalLat + 's &le; ' + sla + 's):</strong> ' + step.arch + ' meets the selected time target at this example event rate.</span>'
         : '<span>⚠️</span><span><strong>Too Slow (' + totalLat + 's &gt; ' + sla + 's):</strong> Reduce ingestion interval <span class="math-nowrap">($T_{\\text{ingest}}$)</span> so data arrives before the decision window closes.</span>';
       typesetMath();
     }
@@ -1306,13 +1342,22 @@
         return;
       }
 
-      const bkkTime = getBangkokNowString();
       const total = shuffledQuestions.length;
+      if (Object.keys(studentState.answers).length !== total) {
+        statusEl.style.color = '#b91c1c';
+        statusEl.textContent = 'Answer all ' + total + ' questions before saving the receipt.';
+        return;
+      }
+      const bkkTime = getBangkokNowString();
       const correctCount = Object.values(studentState.answers).filter(a => a.correct).length;
       const qOrder = shuffledQuestions.map(q => q.id).join(', ');
 
       statusEl.style.color = '#167c27';
-      statusEl.textContent = 'PDF receipt generated at ' + bkkTime + ' — please upload this PDF to MyCourseVille.';
+      statusEl.textContent = 'Completed at ' + bkkTime + '. Upload the PDF to MyCourseVille.';
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
 
       if (window.jspdf && window.jspdf.jsPDF) {
         const doc = new window.jspdf.jsPDF();
@@ -1339,45 +1384,16 @@
       }
     }
 
-    /* =========================================================
-       6. AMBIENT 3D GLASSY ORB (THREE.JS)
-       ========================================================= */
-    function initOrb() {
-      const canvas = document.getElementById('webgl-bg');
-      if (!canvas || !window.THREE) return;
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 6;
-
-      const geo = new THREE.IcosahedronGeometry(1.75, 2);
-      window.orbMat = new THREE.MeshBasicMaterial({
-        color: 0x0071e3,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.11
-      });
-      const mesh = new THREE.Mesh(geo, window.orbMat);
-      mesh.position.set(2.1, 0.4, 0);
-      scene.add(mesh);
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      function animate() {
-        requestAnimationFrame(animate);
-        mesh.rotation.x += 0.0018;
-        mesh.rotation.y += 0.0026;
-        renderer.render(scene, camera);
-      }
-      animate();
+    function openLinkedLecture() {
+      const id = window.location.hash.slice(1);
+      if (id !== 'lec-3') return;
+      const button = document.querySelector('#panel-lecture .subpill-btn[onclick*="lec-3"]');
+      switchLectureSub(id, button);
+      requestAnimationFrame(() => document.getElementById(id).scrollIntoView());
     }
+
+    window.addEventListener('hashchange', openLinkedLecture);
+    openLinkedLecture();
 
     /* Boot Module */
     setEcosystemCase('food');
@@ -1387,7 +1403,6 @@
     renderQuizQuestions();
     updateReviewPanel();
     typesetMath();
-    initOrb();
 
     setInterval(() => {
       const clock = document.getElementById('hud-bkk-clock');
