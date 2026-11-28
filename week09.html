@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 09 · Python Notebooks, APIs &amp; JSON | 5602107</title>
+<style>
+    :root {
+      --bg-canvas: #f5f5f7;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --bg-glass-strong: rgba(255, 255, 255, 0.97);
+      --ink-primary: #1d1d1f;
+      --ink-secondary: #515154;
+      --accent-blue: #0071e3;
+      --accent-blue-soft: rgba(0, 113, 227, 0.10);
+      --success: #28cd41;
+      --success-text: #167c27;
+      --success-soft: rgba(40, 205, 65, 0.13);
+      --danger: #ff3b30;
+      --danger-text: #b91c1c;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --warning: #ff9500;
+      --warning-text: #9a5b00;
+      --warning-soft: rgba(255, 149, 0, 0.14);
+      --border-hairline: 1px solid rgba(0, 0, 0, 0.09);
+      --shadow-ambient: 0 18px 44px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.04);
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --radius-xl: 22px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(0, 113, 227, 0.08), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(40, 205, 65, 0.06), transparent 45%);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+
+    a { color: #005ebd; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid #005ebd; outline-offset: 3px; }
+
+    .skip {
+      position: absolute;
+      top: -8rem;
+      left: 0.8rem;
+      z-index: 60;
+      background: #ffffff;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-card);
+      font-weight: 600;
+    }
+    .skip:focus { top: 0.6rem; }
+
+    /* Strict Inline MathJax Fix */
+    mjx-container:not([display="true"]),
+    mjx-container[jax="CHTML"]:not([display="true"]),
+    mjx-container[jax="SVG"]:not([display="true"]) {
+      display: inline-block !important;
+      width: auto !important;
+      margin: 0 1px !important;
+      vertical-align: middle;
+    }
+    mjx-container[display="true"] {
+      display: block !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0.45em 0 !important;
+    }
+    .math-nowrap { white-space: nowrap; display: inline-block; }
+
+    /* Top Bar & Segmented Navigation */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: var(--border-hairline);
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
+    .portal-link {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .portal-link:hover { color: var(--accent-blue); background: var(--accent-blue-soft); }
+
+    .segmented-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active, .tab-btn[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: 999px;
+      padding: 5px 12px;
+      box-shadow: var(--shadow-card);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+    .hud-score-badge {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Main Stage & Glass Cards */
+    .stage-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 16px 76px 16px;
+    }
+    .tab-panel { display: block; width: 100%; animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-ambient);
+      width: 100%;
+      margin-bottom: 1.75rem;
+      overflow: hidden;
+    }
+    @media (min-width: 860px) {
+      .glass-card { padding: 2.25rem 2.5rem; }
+      .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    }
+    @media (max-width: 859px) {
+      .split-grid { display: flex; flex-direction: column; gap: 1rem; }
+      .tab-btn { padding: 6px 11px; }
+    }
+    .split-grid > * { min-width: 0; }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+    h1 { font-size: 1.78rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 0.55rem 0; }
+    h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 0.5rem 0; }
+    h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; margin: 0.75rem 0 0.45rem 0; }
+    p { color: var(--ink-secondary); line-height: 1.6; margin: 0 0 0.85rem 0; font-size: 0.98rem; }
+
+    .subpill-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 1.1rem 0 1.35rem 0; }
+    .subpill-btn {
+      border: var(--border-hairline);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .subpill-btn.active, .subpill-btn[aria-selected="true"] {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .week7-note {
+      border-left: 3px solid #1260ac;
+      border-radius: 0 12px 12px 0;
+      background: #eef5fc;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      overflow-wrap: anywhere;
+    }
+    .week7-figure { margin: 1rem auto; max-width: 720px; }
+    .week7-figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: var(--border-hairline); box-shadow: var(--shadow-card); }
+    .week7-figure figcaption { margin-top: 0.55rem; color: var(--ink-secondary); font-size: 0.94rem; line-height: 1.55; }
+
+    .formula-box {
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin: 0.9rem 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    ul.scannable-list, ol.scannable-list {
+      margin: 0.75rem 0 1.15rem 0;
+      padding-left: 1.25rem;
+    }
+    ul.scannable-list li, ol.scannable-list li {
+      margin-block: 0.85rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+    li.bullet-highlight {
+      list-style: none;
+      margin-left: -1.25rem;
+      padding: 0.65rem 0.9rem;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 10px 10px 0;
+      box-shadow: var(--shadow-card);
+    }
+    .key-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+
+    .week7-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: var(--border-hairline);
+      background: #ffffff;
+      margin: 0.85rem 0;
+      box-shadow: var(--shadow-card);
+    }
+    .week7-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    .week7-table th, .week7-table td { padding: 9px 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); color: var(--ink-secondary); vertical-align: top; }
+    .week7-table th { background: rgba(0, 113, 227, 0.06); color: var(--ink-primary); font-family: var(--font-mono); font-size: 0.78rem; }
+    .week7-table tr:last-child td { border-bottom: none; }
+    .week7-table caption { font-weight: 700; text-align: left; padding: 0.65rem 0.85rem 0.25rem 0.85rem; color: var(--ink-primary); }
+
+    .week7-code {
+      max-width: 100%;
+      overflow-x: auto;
+      background: #1d1d1f;
+      color: #f5f5f7;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+      white-space: pre;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      tab-size: 2;
+    }
+    .week7-code code { font-family: var(--font-mono); }
+    :not(pre) > code { font-family: var(--font-mono); font-size: 0.88em; color: #005ebd; }
+    .week7-code .kw { color: #93ccff; font-weight: 700; }
+    .week7-code .lit { color: #ffd18f; }
+
+    #cart-case, #rate-case, #student-id, #calc-subtotal {
+      display: block;
+      width: 100%;
+      max-width: 24rem;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      padding: 9px 12px;
+      margin: 0.35rem 0 0.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    details {
+      margin-top: 0.85rem;
+      background: rgba(255, 255, 255, 0.65);
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+    }
+    summary { cursor: pointer; font-weight: 650; color: var(--ink-primary); }
+
+    .week7-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 0.85rem 0; }
+    .primary-btn {
+      padding: 11px 18px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 10px 15px;
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .week7-actions button { width: auto; margin: 0; }
+    #quiz-form > .primary-btn { width: 100%; margin-top: 0.5rem; }
+
+    fieldset {
+      min-width: 0;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin: 0 0 0.95rem 0;
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-card);
+    }
+    legend { font-weight: 700; color: var(--ink-primary); padding-inline: 0.3rem; }
+    .choice { display: flex; align-items: baseline; gap: 0.55rem; margin: 0.45rem 0; cursor: pointer; color: var(--ink-secondary); }
+    #quiz-status { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; color: var(--danger-text); min-height: 1.2em; }
+    #review-list li { margin-bottom: 0.65rem; }
+
+    @media print {
+      .top-bar, .skip, #panel-lecture, #panel-lab, #quiz-intro, #quiz-form, #quiz-actions { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      .stage-container { padding: 0 !important; }
+      #quiz-review { border: 1px solid #ccc; box-shadow: none; }
+    }
+  
+.week7-scroll:focus-visible,.week7-code:focus-visible { outline-offset:2px; }
+select { max-width:100%; padding:.35rem; margin:.35rem .5rem .35rem 0; }
+.week7-figure h3 { margin-bottom:.35rem; }
+@media(max-width:520px) { .subpill-bar { display:flex; flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="top-bar"><div class="nav-left">
+  <a class="portal-link" href="./index.html">← Course schedule</a>
+  <nav class="segmented-tabs" role="tablist" aria-label="Week 9 sections">
+    <button class="tab-btn active" id="tab-lecture" type="button" role="tab" aria-selected="true" aria-controls="panel-lecture">1. Lecture</button>
+    <button class="tab-btn" id="tab-lab" type="button" role="tab" aria-selected="false" aria-controls="panel-lab" tabindex="-1">2. Lab</button>
+    <button class="tab-btn" id="tab-quiz" type="button" role="tab" aria-selected="false" aria-controls="panel-quiz" tabindex="-1">3. Concept Quiz</button>
+  </nav>
+</div></header>
+<main id="main" class="stage-container">
+<section id="panel-lecture" role="tabpanel" aria-labelledby="tab-lecture"><article class="glass-card"><p class="eyebrow">5602107 · Week 09 · 2 Mar 2027 · CLOs 3, 4</p><h1>Python Notebooks, APIs &amp; JSON</h1><p class="week7-note"><strong>Can you reproduce a SQL export check in Python?</strong></p><p>Use your <a href="./week06.html">Week 6 export</a> first. Then compare how pandas reads the same practice rows from CSV, Excel, and a database before selecting rows with <code>loc</code> and <code>iloc</code>.</p><nav class="subpill-bar" role="tablist" aria-label="Lecture topics"><button class="subpill-btn active" type="button" id="topic-1" role="tab" aria-selected="true" aria-controls="lecture-1">1.1 Import CSV, Excel and database data</button><button class="subpill-btn" type="button" id="topic-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-2">1.2 Describe and select with loc and iloc</button><button class="subpill-btn" type="button" id="topic-3" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-3">1.3 Import API JSON</button><button class="subpill-btn" type="button" id="topic-4" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-4">1.4 Optional pipeline practice</button></nav><section id="lecture-1" role="tabpanel" aria-labelledby="topic-1"><h2>1.1 Import CSV, Excel and database data</h2><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Choose the pandas reader that matches your input</caption><thead><tr><th>Input</th><th>Reader</th><th>What to specify</th></tr></thead><tbody><tr><td>CSV</td><td>pd.read_csv()</td><td>Filename and, when needed, delimiter or encoding</td></tr><tr><td>Excel workbook</td><td>pd.read_excel()</td><td>Filename and worksheet name</td></tr><tr><td>Database</td><td>pd.read_sql_query()</td><td>SQL statement and active database connection</td></tr><tr><td>Saved API JSON</td><td>json.load() then pd.DataFrame()</td><td>Filename and the part of the response holding the records</td></tr></tbody></table></div><p>If you know Excel, think of the notebook as a workbook that records the steps you can run again. Text cells record the question and inputs, code cells store instructions, and output shows what those instructions produced.</p><ol><li>Open Colab and upload the starter notebook.</li><li>Upload your CSV and JSON in the Files panel.</li><li>Run the first code cell and compare its output with the example.</li></ol><p class="week7-note">Save the notebook and both input files. Uploaded files and variables can disappear when the Colab runtime resets. For a fresh run, re-upload the files and run the cells from the top.</p><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Small CSV fallback derived from Week 6</caption><thead><tr><th>customer_id</th><th>customer_name</th><th>order_id</th></tr></thead><tbody><tr><td>C01</td><td>Mali</td><td>ORD-501</td></tr><tr><td>C01</td><td>Mali</td><td>ORD-502</td></tr><tr><td>C03</td><td>Nok</td><td></td></tr></tbody></table></div><p>Follow the pipeline in order: load the saved file, inspect the table, then filter and verify the result. Keep the original export so someone else can repeat the steps.</p><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Import the CSV</h3><p>Upload the file in Colab first. This cell checks the expected filenames, loads the first available CSV into df and previews the table. Check that the header matches your export.</p><pre class="week7-code" tabindex="0"><code class="language-python">from pathlib import Path
+import pandas as pd
+
+candidates = [
+    Path(&quot;5602107_week06_preview.csv&quot;),
+    Path(&quot;5602107_week06_comparison.csv&quot;),
+    Path(&quot;week09_join_example.csv&quot;),
+]
+path = next((file for file in candidates if file.exists()), None)
+if path is None:
+    raise FileNotFoundError(&quot;Upload a Week 6 export or the sample CSV.&quot;)
+df = pd.read_csv(path)
+display(df.head())
+print(&quot;Rows and columns:&quot;, df.shape)
+display(df.dtypes)</code></pre></section><details><summary>Why can the first cell show a FileNotFoundError?</summary><p>The name or folder may differ from the code. Check the Files panel and use the exact filename. If the runtime reset, upload the file again.</p></details><details><summary>Compare the Excel and database imports</summary><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Import an Excel worksheet</h3><p>Upload the workbook and use sheet_name to choose its tab. Compare its rows with the CSV fallback.</p><pre class="week7-code" tabindex="0"><code class="language-python">import pandas as pd
+
+excel_rows = pd.read_excel(
+    &quot;week09_join_example.xlsx&quot;,
+    sheet_name=&quot;Join example&quot;,
+)
+display(excel_rows)</code></pre></section><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Import a database query result</h3><p>Upload the SQLite practice file. The notebook opens it read-only, uses SQL to choose and order the rows, then reads the result into pandas. The class also uses PostgreSQL, which has its own connection setup.</p><pre class="week7-code" tabindex="0"><code class="language-python">from contextlib import closing
+from pathlib import Path
+import sqlite3
+
+database = Path(&quot;week09_join_example.sqlite&quot;).resolve()
+if not database.is_file():
+    raise FileNotFoundError(&quot;Upload week09_join_example.sqlite to Colab.&quot;)
+
+query = &quot;&quot;&quot;
+SELECT customer_id, customer_name, order_id
+FROM join_example
+ORDER BY source_row;
+&quot;&quot;&quot;
+with closing(sqlite3.connect(database.as_uri() + &quot;?mode=ro&quot;, uri=True)) as connection:
+    database_rows = pd.read_sql_query(query, connection)
+
+display(database_rows)</code></pre></section></details><p>The three sample files contain the same records. Use them to see how the source changes and what pandas gives you each time.</p></section><section id="lecture-2" role="tabpanel" aria-labelledby="topic-2" hidden><h2>1.2 Describe and select with loc and iloc</h2><p class="week7-note"><strong>Describe first.</strong> Check dimensions, types and grain. <strong>Filter second.</strong> State which rows qualify, then verify the count.</p><p>A DataFrame is a table in Python. <code>df.shape</code> describes the full table and <code>df.head()</code> displays the first few rows. Use <code>loc[rows, columns]</code> to select rows and choose which columns to display.</p><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>pandas inspection and selection</caption><thead><tr><th>Expression</th><th>What you get</th></tr></thead><tbody><tr><td>df.head()</td><td>First five rows by default</td></tr><tr><td>df.info()</td><td>Column types and non-null counts</td></tr><tr><td>df.shape</td><td>Number of rows and columns</td></tr><tr><td>df.iloc[0, 0]</td><td>One value at the first row and column</td></tr><tr><td>df[column]</td><td>One column as a Series</td></tr><tr><td>df[[column]]</td><td>A one-column DataFrame</td></tr></tbody></table></div><p>Parentheses call a method such as <code>df.head()</code>. An attribute such as <code>df.shape</code> can be read directly. For filters, <code>==</code> compares values and <code>=</code> assigns a value.</p><details><summary>Try the inspection code</summary><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Describe the data</h3><p>Read df.info() for column types and non-null counts. Then check the table dimensions, first row and one value. Describe what a single row represents in your export.</p><pre class="week7-code" tabindex="0"><code class="language-python">df.info()
+print(df.shape)
+print(df.columns.tolist())
+
+print(df.iloc[0])       # First record by position
+print(df.iloc[0, 0])    # First value in that record
+column = df.columns[0]
+print(type(df[column]).__name__)    # Series
+print(type(df[[column]]).__name__)  # DataFrame</code></pre></section></details><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Filter the rows</h3><p>Read the condition inside loc first. It checks for an order ID in the preview or a positive paid-order count in the comparison export. Predict the resulting count before you run it.</p><pre class="week7-code" tabindex="0"><code class="language-python">print(df.columns.tolist())
+if &quot;order_id&quot; in df.columns:
+    matched = df.loc[df[&quot;order_id&quot;].notna(), [&quot;order_id&quot;]]
+    print(&quot;Rows with an order ID:&quot;, len(matched))
+elif &quot;paid_orders&quot; in df.columns:
+    matched = df.loc[df[&quot;paid_orders&quot;].gt(0), [&quot;customer_id&quot;, &quot;paid_orders&quot;]]
+    print(&quot;Customer rows with paid orders:&quot;, len(matched))
+else:
+    matched = df.head(0)
+    print(&quot;This query result has a different schema. Choose a column and adapt the filter.&quot;)
+display(matched.head())</code></pre></section><details><summary>Predict the result for the small fallback CSV</summary><p>Two rows have an order ID. Your Week 6 comparison export uses a different filter because its <code>paid_orders</code> column holds customer-level counts.</p></details><p class="week7-note">Inspect the shape and data types this week. In Week 10 you will document how to repair data and rerun the cleaning steps.</p><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Two ways to select the same practice row</caption><thead><tr><th>Question</th><th>Use</th><th>Example</th></tr></thead><tbody><tr><td>Which row has label 103?</td><td>loc</td><td>join_rows.loc[103, [&quot;customer_id&quot;, &quot;order_id&quot;]]</td></tr><tr><td>Which row is second from the top?</td><td>iloc</td><td>join_rows.iloc[1, [0, 2]]</td></tr><tr><td>Which rows meet a condition?</td><td>loc</td><td>join_rows.loc[join_rows[&quot;order_id&quot;].notna()]</td></tr><tr><td>Which rows occupy the first two positions?</td><td>iloc</td><td>join_rows.iloc[:2]</td></tr></tbody></table></div><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Compare loc and iloc</h3><p>The three rows have labels 101, 103, and 108. Predict which row label 103 and position 1 will select. Then compare selecting by a condition with taking the first two row positions.</p><pre class="week7-code" tabindex="0"><code class="language-python">join_rows = pd.read_csv(&quot;week09_join_example.csv&quot;)
+join_rows.index = [101, 103, 108]
+display(join_rows)
+
+# loc uses index and column labels, or a row condition.
+display(join_rows.loc[103, [&quot;customer_id&quot;, &quot;order_id&quot;]])
+display(join_rows.loc[join_rows[&quot;order_id&quot;].notna(), [&quot;customer_id&quot;, &quot;order_id&quot;]])
+
+# iloc uses zero-based row and column positions.
+display(join_rows.iloc[1, [0, 2]])
+display(join_rows.iloc[:2, :2])</code></pre></section><details><summary>Predict what the slices include</summary><p><code>join_rows.loc[101:103]</code> includes both endpoint labels. <code>join_rows.iloc[:2]</code> includes positions 0 and 1, with position 2 excluded. In this example both selections return labels 101 and 103.</p></details></section><section id="lecture-3" role="tabpanel" aria-labelledby="topic-3" hidden><h2>1.3 Import API JSON</h2><p>A cloud database API lets an app request data with a limited set of fields and permissions. Here the <a href="https://api.worldbank.org/v2/sources?format=json">public World Bank API</a> lists data sources. The saved excerpt keeps three public records and selected fields in the original two-part structure.</p><p>First identify the metadata object. Then identify the list of records. Predict how many rows the list creates and what happens when you filter by a code that does not exist.</p><pre class="week7-code" tabindex="0"><code class="language-json">[
+  {
+    &quot;page&quot;: &quot;1&quot;,
+    &quot;pages&quot;: &quot;2&quot;
+  },
+  [
+    {
+      &quot;id&quot;: &quot;1&quot;,
+      &quot;name&quot;: &quot;Doing Business&quot;,
+      &quot;code&quot;: &quot;DBS&quot;
+    },
+    {
+      &quot;id&quot;: &quot;6&quot;,
+      &quot;name&quot;: &quot;International Debt Statistics&quot;,
+      &quot;code&quot;: &quot;IDS&quot;
+    },
+    {
+      &quot;id&quot;: &quot;11&quot;,
+      &quot;name&quot;: &quot;Africa Development Indicators&quot;,
+      &quot;code&quot;: &quot;ADI&quot;
+    }
+  ]
+]</code></pre><label for="api-code">Show source records</label> <select id="api-code"><option value="all">All three records</option><option value="IDS">Code IDS</option><option value="ADI">Code ADI</option><option value="ZZZ">Code ZZZ</option></select><div data-api-case="all"><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Records selected from the saved response</caption><thead><tr><th>ID</th><th>Name</th><th>Code</th></tr></thead><tbody><tr><td>1</td><td>Doing Business</td><td>DBS</td></tr><tr><td>6</td><td>International Debt Statistics</td><td>IDS</td></tr><tr><td>11</td><td>Africa Development Indicators</td><td>ADI</td></tr></tbody></table></div></div><div data-api-case="IDS" hidden><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Records selected from the saved response</caption><thead><tr><th>ID</th><th>Name</th><th>Code</th></tr></thead><tbody><tr><td>6</td><td>International Debt Statistics</td><td>IDS</td></tr></tbody></table></div></div><div data-api-case="ADI" hidden><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Records selected from the saved response</caption><thead><tr><th>ID</th><th>Name</th><th>Code</th></tr></thead><tbody><tr><td>11</td><td>Africa Development Indicators</td><td>ADI</td></tr></tbody></table></div></div><div data-api-case="ZZZ" hidden><p>0 records match ZZZ.</p></div><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Import a saved JSON response</h3><p>Use the same notebook to load the API excerpt. The first object describes the response. The list after it supplies the DataFrame rows. Filter by code and check the matching name.</p><pre class="week7-code" tabindex="0"><code class="language-python">import json
+
+with Path(&quot;week09_world_bank_sources_excerpt.json&quot;).open(encoding=&quot;utf-8&quot;) as file:
+    metadata, records = json.load(file)
+
+sources = pd.DataFrame(records)
+display(sources[[&quot;id&quot;, &quot;name&quot;, &quot;code&quot;]])
+display(sources.loc[sources[&quot;code&quot;].eq(&quot;IDS&quot;), [&quot;name&quot;, &quot;code&quot;]])</code></pre></section><details><summary>Try the live request in Colab</summary><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Optional live import</h3><p>Run the saved JSON example first. This optional cell requests the live public data, checks the response status and displays the first few records.</p><pre class="week7-code" tabindex="0"><code class="language-python">import requests
+
+response = requests.get(
+    &quot;https://api.worldbank.org/v2/sources&quot;,
+    params={&quot;format&quot;: &quot;json&quot;},
+    timeout=15,
+)
+response.raise_for_status()
+metadata, records = response.json()
+sources = pd.DataFrame(records)
+display(sources[[&quot;id&quot;, &quot;name&quot;, &quot;code&quot;]].head())</code></pre></section><p>The request asks for JSON and checks the HTTP status before reading the response. Use the saved excerpt if the service is unavailable. <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures">World Bank API documentation</a></p></details></section><section id="lecture-4" role="tabpanel" aria-labelledby="topic-4" hidden><h2>1.4 Optional pipeline practice</h2><p>Try the original slides’ grouping and ranking exercise with six synthetic household records. Each row has a household size and an income band. Bands 2 and below are Low, bands 6 and above are High, and bands between them are Medium.</p><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Raw practice records</caption><thead><tr><th>Income band</th><th>Household size</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>4</td></tr><tr><td>3</td><td>2</td></tr><tr><td>5</td><td>3</td></tr><tr><td>6</td><td>3</td></tr><tr><td>9</td><td>5</td></tr></tbody></table></div><p>Predict where bands 2 and 6 land. Then calculate the average household size for one group by hand before applying the code.</p><section style="border:1px solid #c8d8eb;border-radius:12px;padding:.85rem;margin:1rem 0"><h3>Optional grouping practice</h3><p>Create the small practice DataFrame, apply the income-band rules, then compare means. Check one group by hand.</p><pre class="week7-code" tabindex="0"><code class="language-python">practice = pd.DataFrame({
+    &quot;income_band&quot;: [1, 2, 3, 5, 6, 9],
+    &quot;household_size&quot;: [2, 4, 2, 3, 3, 5],
+})
+practice[&quot;income_group&quot;] = &quot;Medium&quot;
+practice.loc[practice[&quot;income_band&quot;].le(2), &quot;income_group&quot;] = &quot;Low&quot;
+practice.loc[practice[&quot;income_band&quot;].ge(6), &quot;income_group&quot;] = &quot;High&quot;
+
+summary = (practice.groupby(&quot;income_group&quot;, as_index=False)
+           .agg(mean_household_size=(&quot;household_size&quot;, &quot;mean&quot;))
+           .sort_values(&quot;mean_household_size&quot;, ascending=False))
+display(summary)
+
+ends = practice.loc[practice[&quot;income_group&quot;].isin([&quot;Low&quot;, &quot;High&quot;])]
+display(ends)</code></pre></section><details><summary>Check the result</summary><p>Band 2 is Low and band 6 is High. The mean household sizes are High 4.0, Low 3.0 and Medium 2.5. Filtering the original rows to Low and High leaves four records.</p></details></section></article></section><section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" hidden><article class="glass-card"><h2>Lab</h2><p>Use <a href="https://colab.research.google.com/">Google Colab</a>.</p><div class="week7-actions"><button type="button" class="secondary-btn" data-download="week09_starter.ipynb">Download starter notebook</button><button type="button" class="secondary-btn" data-download="week09_join_example.csv">Download week09_join_example.csv</button><button type="button" class="secondary-btn" data-download="week09_world_bank_sources_excerpt.json">Download week09_world_bank_sources_excerpt.json</button><button type="button" class="secondary-btn" data-download="week09_join_example.xlsx">Download week09_join_example.xlsx</button><button type="button" class="secondary-btn" data-download="week09_join_example.sqlite">Download week09_join_example.sqlite</button></div><ol><li>Open the starter in Colab. Upload the three practice files (CSV, XLSX and SQLite), the saved API JSON, and your Week 6 export if available.</li><li>Run the imports. Compare the practice CSV, Excel worksheet and database result. Describe the shape, column types and row grain of your Week 6 export.</li><li>Use loc to keep the records that meet a condition. Use iloc to preview the first two records and demonstrate the difference between row label 103 and row position 1.</li><li>Unpack the saved JSON and verify the ADI result. Restart with the same files and run all cells from the top.</li></ol><p class="week7-note">Follow the submission brief in MyCourseVille. After completing the Concept Quiz, download its PDF receipt and upload it to the assigned activity.</p></article></section><section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+ <article class="glass-card" id="quiz-intro">
+  <h2>Concept Quiz</h2>
+  <p>Answer all six questions and enter your Student ID. Save the results PDF and upload it to the assigned MyCourseVille activity.</p>
+  <label for="student-id">Student ID</label>
+  <input type="text" id="student-id" inputmode="numeric" autocomplete="off" maxlength="24">
+ </article>
+ <form id="quiz-form" class="glass-card"><div id="questions"></div><button class="primary-btn" type="submit">Check answers</button><p id="quiz-status" role="status"></p></form>
+ <article class="glass-card" id="quiz-review" hidden>
+  <h2 id="score" tabindex="-1">Quiz results</h2>
+  <p id="receipt-meta"></p><ol id="review-list"></ol>
+  <div class="week7-actions" id="quiz-actions"><button class="primary-btn" type="button" id="save-pdf">Save results as PDF</button><button class="secondary-btn" type="button" id="try-again">Try again</button></div>
+ </article>
+</section>
+</main><script id="week-data" type="application/json">{"questions": [{"id": "q1", "prompt": "Which pandas reader selects a named Excel worksheet?", "choices": [{"text": "pd.read_excel()", "correct": true}, {"text": "pd.read_csv()", "correct": false}, {"text": "pd.read_sql_query()", "correct": false}, {"text": "df.info()", "correct": false}], "reason": "Pass the sheet name to read_excel."}, {"id": "q2", "prompt": "What does read_sql_query need in this lesson?", "choices": [{"text": "A SQL statement and database connection", "correct": true}, {"text": "Only a sheet name", "correct": false}, {"text": "A JSON key", "correct": false}, {"text": "A row index", "correct": false}], "reason": "The connection runs the SQL and pandas reads the result."}, {"id": "q3", "prompt": "Which expression selects the row labeled 103?", "choices": [{"text": "join_rows.loc[103]", "correct": true}, {"text": "join_rows.iloc[103]", "correct": false}, {"text": "join_rows.iloc[0]", "correct": false}, {"text": "join_rows.loc[1]", "correct": false}], "reason": "loc selects by label."}, {"id": "q4", "prompt": "Which expression selects the second row by position?", "choices": [{"text": "join_rows.iloc[1]", "correct": true}, {"text": "join_rows.iloc[2]", "correct": false}, {"text": "join_rows.loc[1]", "correct": false}, {"text": "join_rows.loc[2]", "correct": false}], "reason": "Positions start at zero."}, {"id": "q5", "prompt": "Which expression keeps rows where an order ID exists?", "choices": [{"text": "join_rows.loc[join_rows[\"order_id\"].notna()]", "correct": true}, {"text": "join_rows.iloc[:2]", "correct": false}, {"text": "join_rows.loc[:, [\"order_id\"]]", "correct": false}, {"text": "join_rows.iloc[0]", "correct": false}], "reason": "The loc row condition selects all rows with a non-missing order ID."}, {"id": "q6", "prompt": "What becomes DataFrame rows in the saved World Bank response?", "choices": [{"text": "The list of source records", "correct": true}, {"text": "The page metadata", "correct": false}, {"text": "The URL parameters", "correct": false}, {"text": "The request timeout", "correct": false}], "reason": "Each record object contributes one row."}], "files": {"week09_starter.ipynb": "{\n \"cells\": [\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"99dc2623\",\n   \"metadata\": {},\n   \"source\": [\n    \"# Week 09 · Python notebooks, APIs and JSON\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"9c8e7ebc\",\n   \"metadata\": {},\n   \"source\": [\n    \"Upload the Week 9 CSV, XLSX, SQLite file, and saved World Bank JSON from the lesson. Upload your Week 6 CSV if available and keep your inputs beside the notebook.\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"e7046b71\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Import the CSV\\n\",\n    \"\\n\",\n    \"Upload the file in Colab first. This cell checks the expected filenames, loads the first available CSV into df and previews the table. Check that the header matches your export.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"8d83f544\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"from pathlib import Path\\n\",\n    \"import pandas as pd\\n\",\n    \"\\n\",\n    \"candidates = [\\n\",\n    \"    Path(\\\"5602107_week06_preview.csv\\\"),\\n\",\n    \"    Path(\\\"5602107_week06_comparison.csv\\\"),\\n\",\n    \"    Path(\\\"week09_join_example.csv\\\"),\\n\",\n    \"]\\n\",\n    \"path = next((file for file in candidates if file.exists()), None)\\n\",\n    \"if path is None:\\n\",\n    \"    raise FileNotFoundError(\\\"Upload a Week 6 export or the sample CSV.\\\")\\n\",\n    \"df = pd.read_csv(path)\\n\",\n    \"display(df.head())\\n\",\n    \"print(\\\"Rows and columns:\\\", df.shape)\\n\",\n    \"display(df.dtypes)\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"79348106\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Import an Excel worksheet\\n\",\n    \"\\n\",\n    \"Upload the workbook and use sheet_name to choose its tab. Compare its rows with the CSV fallback.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"a8e1ba98\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"import pandas as pd\\n\",\n    \"\\n\",\n    \"excel_rows = pd.read_excel(\\n\",\n    \"    \\\"week09_join_example.xlsx\\\",\\n\",\n    \"    sheet_name=\\\"Join example\\\",\\n\",\n    \")\\n\",\n    \"display(excel_rows)\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"bd2ec360\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Import a database query result\\n\",\n    \"\\n\",\n    \"Upload the SQLite practice file. The notebook opens it read-only, uses SQL to choose and order the rows, then reads the result into pandas. The class also uses PostgreSQL, which has its own connection setup.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"590f3181\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"from contextlib import closing\\n\",\n    \"from pathlib import Path\\n\",\n    \"import sqlite3\\n\",\n    \"\\n\",\n    \"database = Path(\\\"week09_join_example.sqlite\\\").resolve()\\n\",\n    \"if not database.is_file():\\n\",\n    \"    raise FileNotFoundError(\\\"Upload week09_join_example.sqlite to Colab.\\\")\\n\",\n    \"\\n\",\n    \"query = \\\"\\\"\\\"\\n\",\n    \"SELECT customer_id, customer_name, order_id\\n\",\n    \"FROM join_example\\n\",\n    \"ORDER BY source_row;\\n\",\n    \"\\\"\\\"\\\"\\n\",\n    \"with closing(sqlite3.connect(database.as_uri() + \\\"?mode=ro\\\", uri=True)) as connection:\\n\",\n    \"    database_rows = pd.read_sql_query(query, connection)\\n\",\n    \"\\n\",\n    \"display(database_rows)\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"780bcee3\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Describe the data\\n\",\n    \"\\n\",\n    \"Read df.info() for column types and non-null counts. Then check the table dimensions, first row and one value. Describe what a single row represents in your export.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"90ddfcc4\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"df.info()\\n\",\n    \"print(df.shape)\\n\",\n    \"print(df.columns.tolist())\\n\",\n    \"\\n\",\n    \"print(df.iloc[0])       # First record by position\\n\",\n    \"print(df.iloc[0, 0])    # First value in that record\\n\",\n    \"column = df.columns[0]\\n\",\n    \"print(type(df[column]).__name__)    # Series\\n\",\n    \"print(type(df[[column]]).__name__)  # DataFrame\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"e14970ed\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Filter the rows\\n\",\n    \"\\n\",\n    \"Read the condition inside loc first. It checks for an order ID in the preview or a positive paid-order count in the comparison export. Predict the resulting count before you run it.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"c7525876\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"print(df.columns.tolist())\\n\",\n    \"if \\\"order_id\\\" in df.columns:\\n\",\n    \"    matched = df.loc[df[\\\"order_id\\\"].notna(), [\\\"order_id\\\"]]\\n\",\n    \"    print(\\\"Rows with an order ID:\\\", len(matched))\\n\",\n    \"elif \\\"paid_orders\\\" in df.columns:\\n\",\n    \"    matched = df.loc[df[\\\"paid_orders\\\"].gt(0), [\\\"customer_id\\\", \\\"paid_orders\\\"]]\\n\",\n    \"    print(\\\"Customer rows with paid orders:\\\", len(matched))\\n\",\n    \"else:\\n\",\n    \"    matched = df.head(0)\\n\",\n    \"    print(\\\"This query result has a different schema. Choose a column and adapt the filter.\\\")\\n\",\n    \"display(matched.head())\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"cf70c91b\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Compare loc and iloc\\n\",\n    \"\\n\",\n    \"The three rows have labels 101, 103, and 108. Predict which row label 103 and position 1 will select. Then compare selecting by a condition with taking the first two row positions.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"7a1c8f41\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"join_rows = pd.read_csv(\\\"week09_join_example.csv\\\")\\n\",\n    \"join_rows.index = [101, 103, 108]\\n\",\n    \"display(join_rows)\\n\",\n    \"\\n\",\n    \"# loc uses index and column labels, or a row condition.\\n\",\n    \"display(join_rows.loc[103, [\\\"customer_id\\\", \\\"order_id\\\"]])\\n\",\n    \"display(join_rows.loc[join_rows[\\\"order_id\\\"].notna(), [\\\"customer_id\\\", \\\"order_id\\\"]])\\n\",\n    \"\\n\",\n    \"# iloc uses zero-based row and column positions.\\n\",\n    \"display(join_rows.iloc[1, [0, 2]])\\n\",\n    \"display(join_rows.iloc[:2, :2])\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"0b6dc101\",\n   \"metadata\": {},\n   \"source\": [\n    \"**Your work.** Write a second filter and show the filtered rows with their count. Hand-check the count. Explain what one row represents in your specific CSV. The comparison export summarizes paid orders per customer. The preview grain depends on your query.\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"a0092780\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Import a saved JSON response\\n\",\n    \"\\n\",\n    \"Use the same notebook to load the API excerpt. The first object describes the response. The list after it supplies the DataFrame rows. Filter by code and check the matching name.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"6fb8c0e3\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"import json\\n\",\n    \"\\n\",\n    \"with Path(\\\"week09_world_bank_sources_excerpt.json\\\").open(encoding=\\\"utf-8\\\") as file:\\n\",\n    \"    metadata, records = json.load(file)\\n\",\n    \"\\n\",\n    \"sources = pd.DataFrame(records)\\n\",\n    \"display(sources[[\\\"id\\\", \\\"name\\\", \\\"code\\\"]])\\n\",\n    \"display(sources.loc[sources[\\\"code\\\"].eq(\\\"IDS\\\"), [\\\"name\\\", \\\"code\\\"]])\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"da3f5cfc\",\n   \"metadata\": {},\n   \"source\": [\n    \"**Your work.** Change the code filter to ADI and verify the matching name. Record the source URL, that this file is a three-record excerpt, and why the JSON metadata and record list serve different purposes. Source: https://api.worldbank.org/v2/sources?format=json\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"032960ce\",\n   \"metadata\": {},\n   \"source\": [\n    \"Optional live request. Run it separately after completing the saved-file exercise. A live response can include more records or newer data.\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"c9a6e616\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Optional live import\\n\",\n    \"\\n\",\n    \"Run the saved JSON example first. This optional cell requests the live public data, checks the response status and displays the first few records.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"e846d6f8\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"# import requests\\n\",\n    \"#\\n\",\n    \"# response = requests.get(\\n\",\n    \"#     \\\"https://api.worldbank.org/v2/sources\\\",\\n\",\n    \"#     params={\\\"format\\\": \\\"json\\\"},\\n\",\n    \"#     timeout=15,\\n\",\n    \"# )\\n\",\n    \"# response.raise_for_status()\\n\",\n    \"# metadata, records = response.json()\\n\",\n    \"# sources = pd.DataFrame(records)\\n\",\n    \"# display(sources[[\\\"id\\\", \\\"name\\\", \\\"code\\\"]].head())\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"db995ac2\",\n   \"metadata\": {},\n   \"source\": [\n    \"Restart the session, re-upload the same input files if needed, and run all cells. Record one issue you encountered and how you checked the fix.\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"3b3897d2\",\n   \"metadata\": {},\n   \"source\": [\n    \"**Optional stretch from the original slides.** Before running the next cell, predict the groups for bands 2 and 6. Check one mean by hand and explain why the group table has fewer rows. Then show only Low and High records. The six records and band scale are synthetic.\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"6e74a39a\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Optional grouping practice\\n\",\n    \"\\n\",\n    \"Create the small practice DataFrame, apply the income-band rules, then compare means. Check one group by hand.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"fd459e6d\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"practice = pd.DataFrame({\\n\",\n    \"    \\\"income_band\\\": [1, 2, 3, 5, 6, 9],\\n\",\n    \"    \\\"household_size\\\": [2, 4, 2, 3, 3, 5],\\n\",\n    \"})\\n\",\n    \"practice[\\\"income_group\\\"] = \\\"Medium\\\"\\n\",\n    \"practice.loc[practice[\\\"income_band\\\"].le(2), \\\"income_group\\\"] = \\\"Low\\\"\\n\",\n    \"practice.loc[practice[\\\"income_band\\\"].ge(6), \\\"income_group\\\"] = \\\"High\\\"\\n\",\n    \"\\n\",\n    \"summary = (practice.groupby(\\\"income_group\\\", as_index=False)\\n\",\n    \"           .agg(mean_household_size=(\\\"household_size\\\", \\\"mean\\\"))\\n\",\n    \"           .sort_values(\\\"mean_household_size\\\", ascending=False))\\n\",\n    \"display(summary)\\n\",\n    \"\\n\",\n    \"ends = practice.loc[practice[\\\"income_group\\\"].isin([\\\"Low\\\", \\\"High\\\"])]\\n\",\n    \"display(ends)\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"kernelspec\": {\n   \"display_name\": \"Python 3\",\n   \"language\": \"python\",\n   \"name\": \"python3\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}", "week09_join_example.csv": "customer_id,customer_name,order_id\nC01,Mali,ORD-501\nC01,Mali,ORD-502\nC03,Nok,\n", "week09_world_bank_sources_excerpt.json": "[\n  {\n    \"page\": \"1\",\n    \"pages\": \"2\"\n  },\n  [\n    {\n      \"id\": \"1\",\n      \"name\": \"Doing Business\",\n      \"code\": \"DBS\"\n    },\n    {\n      \"id\": \"6\",\n      \"name\": \"International Debt Statistics\",\n      \"code\": \"IDS\"\n    },\n    {\n      \"id\": \"11\",\n      \"name\": \"Africa Development Indicators\",\n      \"code\": \"ADI\"\n    }\n  ]\n]", "week09_join_example.xlsx": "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", "week09_join_example.sqlite": "U1FMaXRlIGZvcm1hdCAzABAAAQEAQCAgAAAAAAAAAAIAAAAAAAAAAAAAAAEAAAAEAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AAAABD2kAD2kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgRQBBxclJQGBa3RhYmxlam9pbl9leGFtcGxlam9pbl9leGFtcGxlAkNSRUFURSBUQUJMRSBqb2luX2V4YW1wbGUgKHNvdXJjZV9yb3cgSU5URUdFUiBQUklNQVJZIEtFWSwgY3VzdG9tZXJfaWQgVEVYVCwgY3VzdG9tZXJfbmFtZSBURVhULCBvcmRlcl9pZCBURVhUKQ0AAAADD8kAD+sP1g/JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsDBQATEwBDMDNOb2sTAgUAExUbQzAxTWFsaU9SRC01MDITAQUAExUbQzAxTWFsaU9SRC01MDE="}}</script><script>function makePdf(title, blocks, mathAssets = {}, lecture = false) {
+  const clean = value => String(value).replaceAll("≥", ">=").replaceAll("÷", "/").replaceAll("×", "x").replaceAll("—", "-").replace(/[^ -~]/g, "?");
+  const pages = [], images = new Map();
+  let stream = "", y;
+  function line(value, size, bold, x = 48) {
+    const escaped = clean(value).replace(/[\\()]/g, "\\$&");
+    stream += "BT /" + (bold ? "F2" : "F1") + " " + size + " Tf 1 0 0 1 " + x + " " + y + " Tm (" + escaped + ") Tj ET\n";
+  }
+  function nextPage() {
+    if (stream) pages.push(stream);
+    stream = "";
+    y = 785;
+    line(title, 18, true);
+    y -= 30;
+  }
+  function wrap(value, limit) {
+    const lines = [];
+    let current = "";
+    for (const word of clean(value).split(/\s+/)) {
+      if (current && current.length + word.length + 1 > limit) {
+        lines.push(current); current = "";
+      }
+      current += (current ? " " : "") + word;
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+  const regularWidths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const boldWidths = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  function measure(text,size,bold) {
+    const widths=bold ? boldWidths : regularWidths;
+    return [...clean(text)].reduce((total,char)=>total+widths[char.charCodeAt(0)-32]*size/1000,0);
+  }
+  function equation(key, inline, maxWidth = 499) {
+    const image = mathAssets[key];
+    if (!image) throw new Error("Missing typeset equation: "+key);
+    const scale = Math.min(1,maxWidth/image.width,(inline ? 60 : 140)/image.height);
+    if (!images.has(key)) images.set(key,{...image,name:"M"+images.size});
+    return {name:images.get(key).name,width:image.width*scale,height:image.height*scale,depth:image.depth*scale};
+  }
+  function imageLine(image,x,baseline) {
+    const nums=[image.width,0,0,image.height,x,baseline-image.depth].map(n=>Number(n.toFixed(3)));
+    stream += "q "+nums.join(" ")+" cm /"+image.name+" Do Q\n";
+  }
+  function mixedLines(value,bold,style) {
+    const {x,maxWidth,leading,size}=style;
+    const tokens = value.split(/(\\\([\s\S]+?\\\))/g).flatMap((part,index) =>
+      index%2 ? [{image:equation("I:"+part.slice(2,-2),true,maxWidth)}] :
+      (part.match(/\s+|\S+/g) || []).map(text=>({text:/^\s+$/.test(text) ? " " : text})));
+    const lines=[];
+    let row=[], width=0;
+    for (const token of tokens) {
+      token.width=token.image ? token.image.width : measure(token.text,size,bold);
+      if (width+token.width>maxWidth && row.length) { lines.push(row); row=[]; width=0; }
+      if (!row.length && token.text===" ") continue;
+      row.push(token); width+=token.width;
+    }
+    if (row.length) lines.push(row);
+    return lines.map(parts=>{
+      const above=Math.max(lecture ? size+1 : 11,...parts.map(p=>p.image ? p.image.height-p.image.depth : 0));
+      const below=Math.max(4,...parts.map(p=>p.image?.depth || 0));
+      return {height:Math.max(leading,above+below),draw(top){
+        y=top-above;
+        let cursor=x;
+        for (const part of parts) {
+          if (part.image) imageLine(part.image,cursor,y);
+          else if (part.text!==" ") line(part.text,size,bold,cursor);
+          cursor+=part.width;
+        }
+      }};
+    });
+  }
+  function layout(item, box) {
+    const x=box ? 62 : 48;
+    const maxWidth=box ? 471 : 499;
+    const leading=lecture ? 17 : 15;
+    const {bold=false}=item;
+    const size=item.heading && lecture ? 13 : bold ? 11 : 10;
+    const padding=lecture ? item.before || 0 : 0;
+    let rows;
+    if (item.tex) {
+      const img=equation("D:"+item.tex,false,maxWidth);
+      rows=[{height:img.height+(lecture ? 12 : 9),draw(top){imageLine(img,x,top-img.height+img.depth-3)}}];
+    } else if (lecture || /\\\([\s\S]+?\\\)/.test(item.text)) {
+      rows=mixedLines(item.text,bold,{x,maxWidth,leading,size});
+    } else {
+      rows=wrap(item.text,bold ? 72 : 83).map(value=>({height:15,draw(top){y=top-11;line(value,size,bold,x)}}));
+    }
+    if (padding) rows.unshift({height:padding,draw(){}});
+    return rows;
+  }
+  const boxColors={
+    concept:"0.68 0.75 0.84",
+    exercise:"0.57 0.72 0.86",
+    memo:"0.63 0.73 0.68"
+  };
+  nextPage();
+  for (const block of blocks) {
+    const box=lecture && boxColors[block.kind];
+    const items=Array.isArray(block) ? block : block.items;
+    let rows=items.flatMap(item=>layout(item,box));
+    const rowHeight=()=>rows.reduce((sum,row)=>sum+row.height,0);
+    const usable=695;
+    if (box && rowHeight()+24<=usable) {
+      const height=rowHeight()+24;
+      if (y-height<57) nextPage();
+      stream+="q "+box+" RG 1 1 1 rg 0.8 w 48 "+(y-height)+" 499 "+height+" re B Q\n";
+      let top=y-12;
+      for (const row of rows) {
+        row.draw(top);
+        top-=row.height;
+      }
+      y=top-12-15;
+      continue;
+    }
+    if (box) rows=items.flatMap(item=>layout(item,false));
+    const height=rowHeight();
+    if (height<=usable && y-height<57 && y<750) nextPage();
+    for (const row of rows) {
+      if (y-row.height<57) nextPage();
+      const top=y;
+      row.draw(top);
+      y=top-row.height;
+    }
+    y-=lecture ? 13 : 10;
+  }
+  pages.push(stream);
+  const objects = ["<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Count " + pages.length + " /Kids [" + pages.map((_,i) => 5+i*2+" 0 R").join(" ") + "] >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+  const imageObjects = [...images.values()].map((image,i)=>({image,ref:5+pages.length*2+i}));
+  const resources=imageObjects.map(({image,ref})=>"/"+image.name+" "+ref+" 0 R").join(" ");
+  pages.forEach((page,i) => {
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << "+resources+" >> >> /Contents " + (6+i*2) + " 0 R >>");
+    objects.push("<< /Length " + page.length + " >>\nstream\n" + page + "endstream");
+  });
+  for (const {image} of imageObjects) {
+    const data = Array.from(atob(image.jpeg),c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+">";
+    objects.push("<< /Type /XObject /Subtype /Image /Width "+image.pixelWidth+" /Height "+image.pixelHeight+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length "+data.length+
+      " >>\nstream\n"+data+"\nendstream");
+  }
+  let file = "%PDF-1.4\n";
+  const offsets = objects.map((obj,i) => {
+    const offset = file.length;
+    file += (i+1) + " 0 obj\n" + obj + "\nendobj\n";
+    return offset;
+  });
+  return file + "xref\n0 " + (objects.length+1) + "\n0000000000 65535 f \n" +
+    offsets.map(n => String(n).padStart(10,"0") + " 00000 n \n").join("") +
+    "trailer\n<< /Size " + (objects.length+1) + " /Root 1 0 R >>\nstartxref\n" + file.length + "\n%%EOF\n";
+}
+
+
+const byId = id => document.getElementById(id);
+const {questions, files} = JSON.parse(byId('week-data').textContent);
+document.querySelectorAll('[data-download]').forEach(button => {
+  button.addEventListener('click', () => {
+    const name = button.dataset.download;
+    const extension = name.split('.').pop();
+    const binaries = {
+      xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      sqlite:'application/vnd.sqlite3',
+    };
+    if (Object.hasOwn(binaries, extension)) {
+      download(Uint8Array.from(atob(files[name]), char => char.charCodeAt(0)), binaries[extension], name);
+      return;
+    }
+    const type = name.endsWith('.csv') ? 'text/csv' : name.endsWith('.sql') ? 'text/plain' : 'application/json';
+    download(files[name], type + ';charset=utf-8', name);
+  });
+});
+const apiCode = byId('api-code');
+if (apiCode) {
+  apiCode.addEventListener('change', () => {
+    document.querySelectorAll('[data-api-case]').forEach(panel => {
+      panel.hidden = panel.dataset.apiCase !== apiCode.value;
+    });
+  });
+}
+const group = byId('metric-group');
+if (group) {
+  const windowSelect = byId('metric-window');
+  function updateMetrics() {
+    const wanted = group.value + '-' + windowSelect.value;
+    document.querySelectorAll('[data-metric-case]').forEach(panel => {
+      panel.hidden = panel.dataset.metricCase !== wanted;
+    });
+  }
+  [group, windowSelect].forEach(select => select.addEventListener('change', updateMetrics));
+  updateMetrics();
+}
+document.querySelectorAll('[role=tablist]').forEach(list=>{
+  const tabs=[...list.querySelectorAll('[role=tab]')];
+  function openTab(tab,focus=false){
+    tabs.forEach(button=>{
+      const active=button===tab;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-selected',active);
+      button.tabIndex=active?0:-1;
+      byId(button.getAttribute('aria-controls')).hidden=!active;
+    });
+    if(focus)tab.focus();
+  }
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>openTab(tab));
+    tab.addEventListener('keydown',event=>{
+      const positions={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1};
+      if(!(event.key in positions))return;
+      event.preventDefault();
+      openTab(tabs[positions[event.key]],true);
+    });
+  });
+});
+function download(data, mime, name) {
+  const url = URL.createObjectURL(new Blob([data],{type:mime}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+let quizItems;
+let attempt;
+function startQuiz() {
+  attempt = null;
+  quizItems = shuffle(questions).map(question => ({...question,choices:shuffle(question.choices)}));
+  const container = byId('questions');
+  container.replaceChildren();
+  quizItems.forEach((question, index) => {
+    const field = document.createElement('fieldset');
+    const title = document.createElement('legend');
+    title.textContent = (index + 1) + '. ' + question.prompt;
+    field.append(title);
+    question.choices.forEach((choice, choiceIndex) => {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = question.id;
+      radio.value = choiceIndex;
+      const text = document.createElement('span');
+      text.textContent = choice.text;
+      label.append(radio,text);
+      field.append(label);
+    });
+    container.append(field);
+  });
+  byId('quiz-status').textContent = '';
+  byId('quiz-review').hidden = true;
+  byId('quiz-form').hidden = false;
+}
+startQuiz();
+byId('quiz-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const id = byId('student-id').value.trim();
+  const selections = new FormData(event.currentTarget);
+  if (quizItems.some(question => !selections.has(question.id))) {
+    byId('quiz-status').textContent = 'Answer all six questions before checking your results.';
+    return;
+  }
+  if (!/^[0-9]{1,24}$/.test(id)) {
+    byId('quiz-status').textContent = 'Enter your numeric Student ID before checking your results.';
+    byId('student-id').focus();
+    return;
+  }
+  const result = quizItems.map(question => ({question,choice:question.choices[Number(selections.get(question.id))]}));
+  const score = result.filter(entry => entry.choice.correct).length;
+  const timestamp = new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'
+  }).format(new Date()) + ' ICT (UTC+7)';
+  attempt = {id,result,score,timestamp};
+  byId('score').textContent = 'Quiz results: ' + score + ' / ' + result.length;
+  byId('receipt-meta').textContent = '5602107 · Week 09 · Student ID ' + id + ' · ' + timestamp;
+  const review = byId('review-list');
+  review.replaceChildren();
+  for (const {question,choice} of result) {
+    const item = document.createElement('li');
+    const prompt = document.createElement('strong');
+    prompt.textContent = question.prompt;
+    const feedback = document.createElement('p');
+    feedback.textContent = (choice.correct ? 'Correct. ' : 'Incorrect. ') + 'Your answer: ' + choice.text + ' ' + question.reason;
+    item.append(prompt,feedback);
+    review.append(item);
+  }
+  byId('quiz-form').hidden = true;
+  byId('quiz-review').hidden = false;
+  byId('score').focus();
+});
+byId('try-again').addEventListener('click', () => {
+  startQuiz();
+  byId('questions').querySelector('input').focus();
+});
+byId('save-pdf').addEventListener('click', () => {
+  if (!attempt) return;
+  const blocks = [
+    {text:'5602107 Week 09 | Student ID: ' + attempt.id,bold:true},
+    {text:'Completed: ' + attempt.timestamp},
+    {text:'Score: ' + attempt.score + ' / ' + attempt.result.length,bold:true},
+    ...attempt.result.flatMap(({question,choice}, index) => [
+      {text:(index + 1) + '. ' + question.prompt,bold:true,before:4},
+      ...question.choices.map((option, number) => ({text:String.fromCharCode(65+number) + '. ' + option.text})),
+      {text:'Selected: ' + choice.text + ' | ' + (choice.correct ? 'Correct' : 'Incorrect')},
+      {text:question.reason}
+    ])
+  ];
+  download(makePdf('Week 09 Quiz Results',[blocks]),'application/pdf','5602107_WEEK_09_' + attempt.id + '_Receipt.pdf');
+});
+
+</script></body></html>

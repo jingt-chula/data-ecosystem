@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 11 · Descriptive &amp; Diagnostic Product Analytics | 5602107</title>
+<style>
+    :root {
+      --bg-canvas: #f5f5f7;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --bg-glass-strong: rgba(255, 255, 255, 0.97);
+      --ink-primary: #1d1d1f;
+      --ink-secondary: #515154;
+      --accent-blue: #0071e3;
+      --accent-blue-soft: rgba(0, 113, 227, 0.10);
+      --success: #28cd41;
+      --success-text: #167c27;
+      --success-soft: rgba(40, 205, 65, 0.13);
+      --danger: #ff3b30;
+      --danger-text: #b91c1c;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --warning: #ff9500;
+      --warning-text: #9a5b00;
+      --warning-soft: rgba(255, 149, 0, 0.14);
+      --border-hairline: 1px solid rgba(0, 0, 0, 0.09);
+      --shadow-ambient: 0 18px 44px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.04);
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --radius-xl: 22px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(0, 113, 227, 0.08), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(40, 205, 65, 0.06), transparent 45%);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+
+    a { color: #005ebd; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 3px solid #005ebd; outline-offset: 3px; }
+
+    .skip {
+      position: absolute;
+      top: -8rem;
+      left: 0.8rem;
+      z-index: 60;
+      background: #ffffff;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-card);
+      font-weight: 600;
+    }
+    .skip:focus { top: 0.6rem; }
+
+    /* Strict Inline MathJax Fix */
+    mjx-container:not([display="true"]),
+    mjx-container[jax="CHTML"]:not([display="true"]),
+    mjx-container[jax="SVG"]:not([display="true"]) {
+      display: inline-block !important;
+      width: auto !important;
+      margin: 0 1px !important;
+      vertical-align: middle;
+    }
+    mjx-container[display="true"] {
+      display: block !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0.45em 0 !important;
+    }
+    .math-nowrap { white-space: nowrap; display: inline-block; }
+
+    /* Top Bar & Segmented Navigation */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: var(--border-hairline);
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
+    .portal-link {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .portal-link:hover { color: var(--accent-blue); background: var(--accent-blue-soft); }
+
+    .segmented-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active, .tab-btn[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: 999px;
+      padding: 5px 12px;
+      box-shadow: var(--shadow-card);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+    .hud-score-badge {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Main Stage & Glass Cards */
+    .stage-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 16px 76px 16px;
+    }
+    .tab-panel { display: block; width: 100%; animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-ambient);
+      width: 100%;
+      margin-bottom: 1.75rem;
+      overflow: hidden;
+    }
+    @media (min-width: 860px) {
+      .glass-card { padding: 2.25rem 2.5rem; }
+      .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    }
+    @media (max-width: 859px) {
+      .split-grid { display: flex; flex-direction: column; gap: 1rem; }
+      .tab-btn { padding: 6px 11px; }
+    }
+    .split-grid > * { min-width: 0; }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+    h1 { font-size: 1.78rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 0.55rem 0; }
+    h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 0.5rem 0; }
+    h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; margin: 0.75rem 0 0.45rem 0; }
+    p { color: var(--ink-secondary); line-height: 1.6; margin: 0 0 0.85rem 0; font-size: 0.98rem; }
+
+    .subpill-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 1.1rem 0 1.35rem 0; }
+    .subpill-btn {
+      border: var(--border-hairline);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .subpill-btn.active, .subpill-btn[aria-selected="true"] {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .week7-note {
+      border-left: 3px solid #1260ac;
+      border-radius: 0 12px 12px 0;
+      background: #eef5fc;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      overflow-wrap: anywhere;
+    }
+    .week7-figure { margin: 1rem auto; max-width: 720px; }
+    .week7-figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: var(--border-hairline); box-shadow: var(--shadow-card); }
+    .week7-figure figcaption { margin-top: 0.55rem; color: var(--ink-secondary); font-size: 0.94rem; line-height: 1.55; }
+
+    .formula-box {
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin: 0.9rem 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    ul.scannable-list, ol.scannable-list {
+      margin: 0.75rem 0 1.15rem 0;
+      padding-left: 1.25rem;
+    }
+    ul.scannable-list li, ol.scannable-list li {
+      margin-block: 0.85rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+    li.bullet-highlight {
+      list-style: none;
+      margin-left: -1.25rem;
+      padding: 0.65rem 0.9rem;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 10px 10px 0;
+      box-shadow: var(--shadow-card);
+    }
+    .key-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+
+    .week7-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: var(--border-hairline);
+      background: #ffffff;
+      margin: 0.85rem 0;
+      box-shadow: var(--shadow-card);
+    }
+    .week7-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    .week7-table th, .week7-table td { padding: 9px 12px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); color: var(--ink-secondary); vertical-align: top; }
+    .week7-table th { background: rgba(0, 113, 227, 0.06); color: var(--ink-primary); font-family: var(--font-mono); font-size: 0.78rem; }
+    .week7-table tr:last-child td { border-bottom: none; }
+    .week7-table caption { font-weight: 700; text-align: left; padding: 0.65rem 0.85rem 0.25rem 0.85rem; color: var(--ink-primary); }
+
+    .week7-code {
+      max-width: 100%;
+      overflow-x: auto;
+      background: #1d1d1f;
+      color: #f5f5f7;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+      white-space: pre;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      tab-size: 2;
+    }
+    .week7-code code { font-family: var(--font-mono); }
+    :not(pre) > code { font-family: var(--font-mono); font-size: 0.88em; color: #005ebd; }
+    .week7-code .kw { color: #93ccff; font-weight: 700; }
+    .week7-code .lit { color: #ffd18f; }
+
+    #cart-case, #rate-case, #student-id, #calc-subtotal {
+      display: block;
+      width: 100%;
+      max-width: 24rem;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      padding: 9px 12px;
+      margin: 0.35rem 0 0.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    details {
+      margin-top: 0.85rem;
+      background: rgba(255, 255, 255, 0.65);
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+    }
+    summary { cursor: pointer; font-weight: 650; color: var(--ink-primary); }
+
+    .week7-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 0.85rem 0; }
+    .primary-btn {
+      padding: 11px 18px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 10px 15px;
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .week7-actions button { width: auto; margin: 0; }
+    #quiz-form > .primary-btn { width: 100%; margin-top: 0.5rem; }
+
+    fieldset {
+      min-width: 0;
+      background: #ffffff;
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin: 0 0 0.95rem 0;
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-card);
+    }
+    legend { font-weight: 700; color: var(--ink-primary); padding-inline: 0.3rem; }
+    .choice { display: flex; align-items: baseline; gap: 0.55rem; margin: 0.45rem 0; cursor: pointer; color: var(--ink-secondary); }
+    #quiz-status { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; color: var(--danger-text); min-height: 1.2em; }
+    #review-list li { margin-bottom: 0.65rem; }
+
+    @media print {
+      .top-bar, .skip, #panel-lecture, #panel-lab, #quiz-intro, #quiz-form, #quiz-actions { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      .stage-container { padding: 0 !important; }
+      #quiz-review { border: 1px solid #ccc; box-shadow: none; }
+    }
+  
+.week7-scroll:focus-visible,.week7-code:focus-visible { outline-offset:2px; }
+select { max-width:100%; padding:.35rem; margin:.35rem .5rem .35rem 0; }
+.week7-figure h3 { margin-bottom:.35rem; }
+@media(max-width:520px) { .subpill-bar { display:flex; flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="top-bar"><div class="nav-left">
+  <a class="portal-link" href="./index.html">← Course schedule</a>
+  <nav class="segmented-tabs" role="tablist" aria-label="Week 11 sections">
+    <button class="tab-btn active" id="tab-lecture" type="button" role="tab" aria-selected="true" aria-controls="panel-lecture">1. Lecture</button>
+    <button class="tab-btn" id="tab-lab" type="button" role="tab" aria-selected="false" aria-controls="panel-lab" tabindex="-1">2. Lab</button>
+    <button class="tab-btn" id="tab-quiz" type="button" role="tab" aria-selected="false" aria-controls="panel-quiz" tabindex="-1">3. Concept Quiz</button>
+  </nav>
+</div></header>
+<main id="main" class="stage-container">
+<section id="panel-lecture" role="tabpanel" aria-labelledby="tab-lecture"><article class="glass-card"><p class="eyebrow">5602107 · Week 11 · 16 Mar 2027 · CLO 5</p><h1>Descriptive &amp; Diagnostic Product Analytics</h1><p class="week7-note"><strong>How do we turn signup batches into a comparison and a first forecast?</strong></p><p>Use the <a href="./week10.html">Week 10 clean snapshot</a> to append records, merge a channel lookup, and summarize the result before forecasting.</p><nav class="subpill-bar" role="tablist" aria-label="Lecture topics"><button class="subpill-btn active" type="button" id="topic-1" role="tab" aria-selected="true" aria-controls="lecture-1">1.1 Append rows and merge tables</button><button class="subpill-btn" type="button" id="topic-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-2">1.2 Add a column and group</button><button class="subpill-btn" type="button" id="topic-3" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-3">1.3 Compare and diagnose</button><button class="subpill-btn" type="button" id="topic-4" role="tab" aria-selected="false" tabindex="-1" aria-controls="lecture-4">1.4 Forecast the next cohort</button></nav><section id="lecture-1" role="tabpanel" aria-labelledby="topic-1"><h2>1.1 Append rows and merge tables</h2><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Choose the operation that matches your goal</caption><thead><tr><th>Goal</th><th>Use</th><th>What should change</th></tr></thead><tbody><tr><td>Stack two signup batches</td><td>pd.concat()</td><td>More rows, same fields</td></tr><tr><td>Attach a channel name</td><td>merge()</td><td>New fields, same signup rows when the lookup is unique</td></tr><tr><td>Create a buyer flag</td><td>Column assignment</td><td>One new value for each existing row</td></tr><tr><td>Summarize by channel</td><td>groupby().agg()</td><td>One row for each group</td></tr></tbody></table></div><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>A merge with a shared channel key</caption><thead><tr><th>User ID</th><th>Channel before merge</th><th>Channel label after merge</th></tr></thead><tbody><tr><td>U001</td><td>showcase</td><td>Showcase event</td></tr><tr><td>U026</td><td>social</td><td>Social campaign</td></tr></tbody></table></div><h3>Append two batches</h3><p>Both batches have the same columns. Check the row count and unique signup IDs after combining them.</p><pre class="week7-code" tabindex="0"><code class="language-python"># Keep the same columns when appending two batches.
+batch_one = users.loc[users[&quot;signup_week&quot;].lt(&quot;2027-02-15&quot;)]
+batch_two = users.loc[users[&quot;signup_week&quot;].ge(&quot;2027-02-15&quot;)]
+combined = pd.concat([batch_one, batch_two], ignore_index=True)
+assert len(combined) == len(batch_one) + len(batch_two)
+assert combined[&quot;user_id&quot;].is_unique
+print(&quot;Batch sizes:&quot;, len(batch_one), len(batch_two))</code></pre><h3>Merge the channel lookup</h3><p>Use a left merge to keep signups. Verify that each signup can match at most one lookup row and review unmatched records.</p><pre class="week7-code" tabindex="0"><code class="language-python">channels = pd.read_csv(&quot;week11_channel_lookup.csv&quot;)
+merged = combined.merge(
+    channels, on=&quot;channel&quot;, how=&quot;left&quot;,
+    validate=&quot;many_to_one&quot;, indicator=True,
+)
+assert len(merged) == len(combined)
+print(merged[&quot;_merge&quot;].value_counts())
+assert merged[&quot;_merge&quot;].eq(&quot;both&quot;).all()</code></pre><details><summary>What if the lookup lists showcase twice?</summary><p>One signup could become two rows. The many-to-one check stops the merge so you can review the lookup before computing any rates.</p></details></section><section id="lecture-2" role="tabpanel" aria-labelledby="topic-2" hidden><h2>1.2 Add a column and group</h2><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Metric definitions for the clean showcase snapshot</caption><thead><tr><th>Metric</th><th>Numerator</th><th>Denominator</th></tr></thead><tbody><tr><td>Checkout reach</td><td>Users who reach checkout within the chosen window</td><td>All eligible signups</td></tr><tr><td>Purchase conversion</td><td>Users who reach checkout and buy within the chosen window</td><td>All eligible signups</td></tr><tr><td>Retention</td><td>Users with an observed return 24–168 hours after signup, inclusive</td><td>All eligible signups</td></tr></tbody></table></div><h3>Create a buyer flag</h3><p>Mark each signup with True or False using the same 24-hour window.</p><pre class="week7-code" tabindex="0"><code class="language-python"># Add an explicit flag for a 24-hour purchase through checkout.
+merged[&quot;purchased_24h&quot;] = (
+    merged[&quot;checkout_hours&quot;].between(0, 24)
+    &amp; merged[&quot;purchase_hours&quot;].between(0, 24)
+)
+display(merged[[&quot;user_id&quot;, &quot;channel&quot;, &quot;channel_label&quot;, &quot;purchased_24h&quot;]].head())</code></pre><h3>Summarize one row per channel</h3><p>Count signups with size, count buyers by summing the flag, and divide the two counts.</p><pre class="week7-code" tabindex="0"><code class="language-python">by_channel = merged.groupby([&quot;channel&quot;, &quot;channel_label&quot;], as_index=False).agg(
+    eligible=(&quot;user_id&quot;, &quot;size&quot;),
+    buyers=(&quot;purchased_24h&quot;, &quot;sum&quot;),
+)
+by_channel[&quot;conversion_pct&quot;] = 100 * by_channel[&quot;buyers&quot;] / by_channel[&quot;eligible&quot;]
+display(by_channel.round(1))</code></pre></section><section id="lecture-3" role="tabpanel" aria-labelledby="topic-3" hidden><h2>1.3 Compare and diagnose</h2><label for="metric-group">Group by</label><select id="metric-group"><option value="channel">Signup channel</option><option value="signup_week">Signup week</option></select> <label for="metric-window">Funnel window</label><select id="metric-window"><option value="24">24 hours</option><option value="48">48 hours</option></select><div data-metric-case="channel-24"><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>24-hour funnel and 24–168-hour retention</caption><thead><tr><th>Group</th><th>Eligible</th><th>Checkout</th><th>Buyers</th><th>Conversion</th><th>Returns</th><th>Retention</th></tr></thead><tbody><tr><td>showcase</td><td>97</td><td>69</td><td>42</td><td>43.3%</td><td>40</td><td>41.2%</td></tr><tr><td>social</td><td>60</td><td>37</td><td>22</td><td>36.7%</td><td>25</td><td>41.7%</td></tr></tbody></table></div></div><div data-metric-case="channel-48" hidden><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>48-hour funnel and 24–168-hour retention</caption><thead><tr><th>Group</th><th>Eligible</th><th>Checkout</th><th>Buyers</th><th>Conversion</th><th>Returns</th><th>Retention</th></tr></thead><tbody><tr><td>showcase</td><td>97</td><td>69</td><td>53</td><td>54.6%</td><td>40</td><td>41.2%</td></tr><tr><td>social</td><td>60</td><td>37</td><td>28</td><td>46.7%</td><td>25</td><td>41.7%</td></tr></tbody></table></div></div><div data-metric-case="signup_week-24" hidden><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>24-hour funnel and 24–168-hour retention</caption><thead><tr><th>Group</th><th>Eligible</th><th>Checkout</th><th>Buyers</th><th>Conversion</th><th>Returns</th><th>Retention</th></tr></thead><tbody><tr><td>2027-02-01</td><td>37</td><td>27</td><td>18</td><td>48.6%</td><td>16</td><td>43.2%</td></tr><tr><td>2027-02-08</td><td>40</td><td>29</td><td>19</td><td>47.5%</td><td>19</td><td>47.5%</td></tr><tr><td>2027-02-15</td><td>40</td><td>26</td><td>15</td><td>37.5%</td><td>16</td><td>40.0%</td></tr><tr><td>2027-02-22</td><td>40</td><td>24</td><td>12</td><td>30.0%</td><td>14</td><td>35.0%</td></tr></tbody></table></div></div><div data-metric-case="signup_week-48" hidden><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>48-hour funnel and 24–168-hour retention</caption><thead><tr><th>Group</th><th>Eligible</th><th>Checkout</th><th>Buyers</th><th>Conversion</th><th>Returns</th><th>Retention</th></tr></thead><tbody><tr><td>2027-02-01</td><td>37</td><td>27</td><td>21</td><td>56.8%</td><td>16</td><td>43.2%</td></tr><tr><td>2027-02-08</td><td>40</td><td>29</td><td>23</td><td>57.5%</td><td>19</td><td>47.5%</td></tr><tr><td>2027-02-15</td><td>40</td><td>26</td><td>19</td><td>47.5%</td><td>16</td><td>40.0%</td></tr><tr><td>2027-02-22</td><td>40</td><td>24</td><td>18</td><td>45.0%</td><td>14</td><td>35.0%</td></tr></tbody></table></div></div><p>Try 48 hours. Buyers can increase as late purchases enter the window. The eligible signup cohort and retention definition stay fixed.</p><details><summary>Check the group-by code</summary><pre class="week7-code" tabindex="0"><code class="language-python">def summarize(frame, groups, purchase_window):
+    checkout = frame[&quot;checkout_hours&quot;].between(0, purchase_window)
+    buyers = checkout &amp; frame[&quot;purchase_hours&quot;].between(0, purchase_window)
+    returned = frame[&quot;return_hours&quot;].between(24, 168)
+    counts = frame.assign(checkout=checkout, buyers=buyers, returned=returned)
+    metrics = counts.groupby(groups, as_index=False).agg(
+        eligible=(&quot;user_id&quot;, &quot;size&quot;),
+        checkouts=(&quot;checkout&quot;, &quot;sum&quot;),
+        buyers=(&quot;buyers&quot;, &quot;sum&quot;),
+        returns=(&quot;returned&quot;, &quot;sum&quot;),
+    )
+    metrics[&quot;conversion_pct&quot;] = 100 * metrics[&quot;buyers&quot;] / metrics[&quot;eligible&quot;]
+    metrics[&quot;retention_pct&quot;] = 100 * metrics[&quot;returns&quot;] / metrics[&quot;eligible&quot;]
+    return metrics
+
+by_channel = summarize(merged, [&quot;channel&quot;], 24)
+display(by_channel.round(1))</code></pre></details><p>If a gap is smaller at 48 hours, some buyers may just be completing later. Compare signup mix and checkout error logs before attributing the difference to checkout.</p></section><section id="lecture-4" role="tabpanel" aria-labelledby="topic-4" hidden><h2>1.4 Forecast the next cohort</h2><div class="week7-scroll" tabindex="0"><table class="week7-table"><caption>Forecast from the preceding observation</caption><thead><tr><th>Signup week</th><th>Observed rate</th><th>Forecast from previous week</th></tr></thead><tbody><tr><td>2027-02-01</td><td>48.6%</td><td>No prior observation</td></tr><tr><td>2027-02-08</td><td>47.5%</td><td>48.6%</td></tr><tr><td>2027-02-15</td><td>37.5%</td><td>47.5%</td></tr><tr><td>2027-02-22</td><td>30.0%</td><td>37.5%</td></tr></tbody></table></div><h3>Use the last observed rate</h3><p>shift(1) puts the previous week’s conversion next to the current week’s actual value. This keeps future information out of the forecast.</p><pre class="week7-code" tabindex="0"><code class="language-python"># Predict each week using one rate that was already available.
+check = weekly[[&quot;signup_week&quot;, &quot;conversion_pct&quot;]].copy()
+check[&quot;forecast_pct&quot;] = check[&quot;conversion_pct&quot;].shift(1)
+check[&quot;absolute_error_pp&quot;] = (check[&quot;conversion_pct&quot;] - check[&quot;forecast_pct&quot;]).abs()
+display(check.round(1))
+print(&quot;Next cohort baseline:&quot;, round(check[&quot;conversion_pct&quot;].iloc[-1], 1), &quot;%&quot;)</code></pre><p>The final cohort had 30.0% observed conversion. The previous cohort’s rate forecast 37.5%, an error of 7.5 percentage points. In <a href="./week13.html">Week 13</a>, compare this baseline with a three-week moving average.</p></section></article></section><section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" hidden><article class="glass-card"><h2>Lab</h2><p>Use <a href="https://colab.research.google.com/">Google Colab</a>.</p><div class="week7-actions"><button type="button" class="secondary-btn" data-download="week11_starter.ipynb">Download starter notebook</button><button type="button" class="secondary-btn" data-download="week10_showcase_clean.csv">Download week10_showcase_clean.csv</button><button type="button" class="secondary-btn" data-download="week11_channel_lookup.csv">Download week11_channel_lookup.csv</button></div><ol><li>Upload the clean signups and the channel lookup. Append the two batches, merge the lookup and verify row counts and unmatched rows.</li><li>Add a buyer flag and group by channel. Compare 24- and 48-hour conversion and seven-day retention, then check one ratio by hand.</li><li>Use the preceding rate to forecast the last cohort. Show the absolute error in percentage points and an explanation you could investigate.</li><li>Keep the two 24-hour summary CSVs for Week 12.</li></ol><p class="week7-note">Follow the submission brief in MyCourseVille. After completing the Concept Quiz, download its PDF receipt and upload it to the assigned activity.</p></article></section><section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+ <article class="glass-card" id="quiz-intro">
+  <h2>Concept Quiz</h2>
+  <p>Answer all six questions and enter your Student ID. Save the results PDF and upload it to the assigned MyCourseVille activity.</p>
+  <label for="student-id">Student ID</label>
+  <input type="text" id="student-id" inputmode="numeric" autocomplete="off" maxlength="24">
+ </article>
+ <form id="quiz-form" class="glass-card"><div id="questions"></div><button class="primary-btn" type="submit">Check answers</button><p id="quiz-status" role="status"></p></form>
+ <article class="glass-card" id="quiz-review" hidden>
+  <h2 id="score" tabindex="-1">Quiz results</h2>
+  <p id="receipt-meta"></p><ol id="review-list"></ol>
+  <div class="week7-actions" id="quiz-actions"><button class="primary-btn" type="button" id="save-pdf">Save results as PDF</button><button class="secondary-btn" type="button" id="try-again">Try again</button></div>
+ </article>
+</section>
+</main><script id="week-data" type="application/json">{"questions": [{"id": "q1", "prompt": "Which pandas operation stacks two signup batches with the same fields?", "choices": [{"text": "concat", "correct": true}, {"text": "merge", "correct": false}, {"text": "groupby", "correct": false}, {"text": "shift", "correct": false}], "reason": "Concat along rows appends records."}, {"id": "q2", "prompt": "What does many-to-one validation require of the lookup key?", "choices": [{"text": "Each lookup key is unique", "correct": true}, {"text": "Each signup channel is unique", "correct": false}, {"text": "All rows are matched automatically", "correct": false}, {"text": "Each signup has two labels", "correct": false}], "reason": "Many signup rows can share one matching lookup record."}, {"id": "q3", "prompt": "What does summing the buyer flag count?", "choices": [{"text": "Signups whose flag is True", "correct": true}, {"text": "All eligible signups", "correct": false}, {"text": "Distinct channel labels", "correct": false}, {"text": "Average checkout hours", "correct": false}], "reason": "True contributes one and False contributes zero."}, {"id": "q4", "prompt": "How many output rows does groupby channel produce for two channels?", "choices": [{"text": "Two", "correct": true}, {"text": "One", "correct": false}, {"text": "One per signup", "correct": false}, {"text": "Four", "correct": false}], "reason": "The aggregation gives one summary row per channel."}, {"id": "q5", "prompt": "What should stay fixed when comparing 24-hour and 48-hour conversion?", "choices": [{"text": "The eligible signup cohort", "correct": true}, {"text": "The number of buyers", "correct": false}, {"text": "The conversion rate", "correct": false}, {"text": "The purchase window", "correct": false}], "reason": "Changing the window can add buyers without changing who is eligible."}, {"id": "q6", "prompt": "Which observation can forecast the current week in this baseline?", "choices": [{"text": "The previous week’s observed rate", "correct": true}, {"text": "The current week’s actual rate", "correct": false}, {"text": "The following week’s rate", "correct": false}, {"text": "The current and following weeks averaged", "correct": false}], "reason": "The previous observation was available when the forecast was made."}], "files": {"week11_starter.ipynb": "{\n \"cells\": [\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"2f7e3183\",\n   \"metadata\": {},\n   \"source\": [\n    \"# Week 11 · Combine, summarize and forecast\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"ff80806a\",\n   \"metadata\": {},\n   \"source\": [\n    \"Upload week10_showcase_clean.csv and week11_channel_lookup.csv. Begin with one row per signup. The notebook makes two practice batches from the clean file.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"33934e44\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"import pandas as pd\\n\",\n    \"\\n\",\n    \"users = pd.read_csv(\\\"week10_showcase_clean.csv\\\")\\n\",\n    \"assert users[\\\"user_id\\\"].is_unique\\n\",\n    \"display(users.head())\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"7140afef\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Append rows\\n\",\n    \"\\n\",\n    \"Use concat to stack the batches. Predict the combined count and check that user IDs are still unique.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"cf85bed2\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"# Keep the same columns when appending two batches.\\n\",\n    \"batch_one = users.loc[users[\\\"signup_week\\\"].lt(\\\"2027-02-15\\\")]\\n\",\n    \"batch_two = users.loc[users[\\\"signup_week\\\"].ge(\\\"2027-02-15\\\")]\\n\",\n    \"combined = pd.concat([batch_one, batch_two], ignore_index=True)\\n\",\n    \"assert len(combined) == len(batch_one) + len(batch_two)\\n\",\n    \"assert combined[\\\"user_id\\\"].is_unique\\n\",\n    \"print(\\\"Batch sizes:\\\", len(batch_one), len(batch_two))\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"9dbfd78a\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Add channel details\\n\",\n    \"\\n\",\n    \"Merge the two-row lookup. Many users can share one channel label. The checks catch extra matches and missing lookup entries.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"4d8bfa59\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"channels = pd.read_csv(\\\"week11_channel_lookup.csv\\\")\\n\",\n    \"merged = combined.merge(\\n\",\n    \"    channels, on=\\\"channel\\\", how=\\\"left\\\",\\n\",\n    \"    validate=\\\"many_to_one\\\", indicator=True,\\n\",\n    \")\\n\",\n    \"assert len(merged) == len(combined)\\n\",\n    \"print(merged[\\\"_merge\\\"].value_counts())\\n\",\n    \"assert merged[\\\"_merge\\\"].eq(\\\"both\\\").all()\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"e15c2cb3\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Add a column and group\\n\",\n    \"\\n\",\n    \"The flag is True only when both steps occur within 24 hours. The sum of the flag counts buyers. The group size counts eligible signups.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"fe689be7\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"# Add an explicit flag for a 24-hour purchase through checkout.\\n\",\n    \"merged[\\\"purchased_24h\\\"] = (\\n\",\n    \"    merged[\\\"checkout_hours\\\"].between(0, 24)\\n\",\n    \"    & merged[\\\"purchase_hours\\\"].between(0, 24)\\n\",\n    \")\\n\",\n    \"display(merged[[\\\"user_id\\\", \\\"channel\\\", \\\"channel_label\\\", \\\"purchased_24h\\\"]].head())\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"73fb49ba\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"by_channel = merged.groupby([\\\"channel\\\", \\\"channel_label\\\"], as_index=False).agg(\\n\",\n    \"    eligible=(\\\"user_id\\\", \\\"size\\\"),\\n\",\n    \"    buyers=(\\\"purchased_24h\\\", \\\"sum\\\"),\\n\",\n    \")\\n\",\n    \"by_channel[\\\"conversion_pct\\\"] = 100 * by_channel[\\\"buyers\\\"] / by_channel[\\\"eligible\\\"]\\n\",\n    \"display(by_channel.round(1))\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"30fb6ec6\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Extend to funnel and retention\\n\",\n    \"\\n\",\n    \"Compare counts for 24 and 48 hours. This keeps the cohort fixed. Check one ratio by hand and export the 24-hour data for Week 12.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"150920fd\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"def summarize(frame, groups, purchase_window):\\n\",\n    \"    checkout = frame[\\\"checkout_hours\\\"].between(0, purchase_window)\\n\",\n    \"    buyers = checkout & frame[\\\"purchase_hours\\\"].between(0, purchase_window)\\n\",\n    \"    returned = frame[\\\"return_hours\\\"].between(24, 168)\\n\",\n    \"    counts = frame.assign(checkout=checkout, buyers=buyers, returned=returned)\\n\",\n    \"    metrics = counts.groupby(groups, as_index=False).agg(\\n\",\n    \"        eligible=(\\\"user_id\\\", \\\"size\\\"),\\n\",\n    \"        checkouts=(\\\"checkout\\\", \\\"sum\\\"),\\n\",\n    \"        buyers=(\\\"buyers\\\", \\\"sum\\\"),\\n\",\n    \"        returns=(\\\"returned\\\", \\\"sum\\\"),\\n\",\n    \"    )\\n\",\n    \"    metrics[\\\"conversion_pct\\\"] = 100 * metrics[\\\"buyers\\\"] / metrics[\\\"eligible\\\"]\\n\",\n    \"    metrics[\\\"retention_pct\\\"] = 100 * metrics[\\\"returns\\\"] / metrics[\\\"eligible\\\"]\\n\",\n    \"    return metrics\\n\",\n    \"\\n\",\n    \"by_channel = summarize(merged, [\\\"channel\\\"], 24)\\n\",\n    \"display(by_channel.round(1))\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"d8795dae\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"weekly = summarize(merged, [\\\"signup_week\\\"], 24).sort_values(\\\"signup_week\\\")\\n\",\n    \"weekly.to_csv(\\\"week11_weekly_conversion.csv\\\", index=False)\\n\",\n    \"by_channel.to_csv(\\\"week11_channel_conversion.csv\\\", index=False)\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"8eff6f24\",\n   \"metadata\": {},\n   \"source\": [\n    \"### Make a first forecast\\n\",\n    \"\\n\",\n    \"Use the last observed cohort as a baseline. Start with the observed week before the target and compare to the target’s actual result. Keep the first forecast blank.\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": null,\n   \"id\": \"a02e4eb9\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"# Predict each week using one rate that was already available.\\n\",\n    \"check = weekly[[\\\"signup_week\\\", \\\"conversion_pct\\\"]].copy()\\n\",\n    \"check[\\\"forecast_pct\\\"] = check[\\\"conversion_pct\\\"].shift(1)\\n\",\n    \"check[\\\"absolute_error_pp\\\"] = (check[\\\"conversion_pct\\\"] - check[\\\"forecast_pct\\\"]).abs()\\n\",\n    \"display(check.round(1))\\n\",\n    \"print(\\\"Next cohort baseline:\\\", round(check[\\\"conversion_pct\\\"].iloc[-1], 1), \\\"%\\\")\"\n   ]\n  },\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"427b48ee\",\n   \"metadata\": {},\n   \"source\": [\n    \"**Your work.** Explain one difference between channels, give a plausible explanation and say what you would check next. Compare the final forecast and observation in percentage points.\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"kernelspec\": {\n   \"display_name\": \"Python 3\",\n   \"language\": \"python\",\n   \"name\": \"python3\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}", "week10_showcase_clean.csv": "user_id,signup_week,channel,checkout_hours,purchase_hours,return_hours\nU001,2027-02-01,showcase,2,8,36\nU002,2027-02-01,showcase,3,9,38\nU005,2027-02-01,showcase,6,12,44\nU006,2027-02-01,showcase,2,13,46\nU007,2027-02-01,showcase,3,8,48\nU008,2027-02-01,showcase,4,9,50\nU009,2027-02-01,showcase,5,10,52\nU010,2027-02-01,showcase,6,11,54\nU012,2027-02-01,showcase,3,13,58\nU013,2027-02-01,showcase,4,8,\nU014,2027-02-01,showcase,5,9,\nU015,2027-02-01,showcase,6,34,\nU016,2027-02-01,showcase,2,30,\nU017,2027-02-01,showcase,3,,\nU018,2027-02-01,showcase,4,,\nU019,2027-02-01,showcase,5,,\nU020,2027-02-01,showcase,6,,\nU021,2027-02-01,showcase,,,\nU022,2027-02-01,showcase,,,\nU023,2027-02-01,showcase,,,\nU024,2027-02-01,showcase,,,\nU025,2027-02-01,showcase,,,\nU026,2027-02-01,social,2,8,36\nU027,2027-02-01,social,3,9,38\nU028,2027-02-01,social,4,10,40\nU029,2027-02-01,social,5,11,42\nU030,2027-02-01,social,6,12,44\nU031,2027-02-01,social,2,13,46\nU032,2027-02-01,social,3,8,48\nU033,2027-02-01,social,4,32,\nU034,2027-02-01,social,5,,\nU035,2027-02-01,social,6,,\nU036,2027-02-01,social,,,\nU037,2027-02-01,social,,,\nU038,2027-02-01,social,,,\nU039,2027-02-01,social,,,\nU040,2027-02-01,social,,,\nU041,2027-02-08,showcase,2,8,36\nU042,2027-02-08,showcase,3,9,38\nU043,2027-02-08,showcase,4,10,40\nU044,2027-02-08,showcase,5,11,42\nU045,2027-02-08,showcase,6,12,44\nU046,2027-02-08,showcase,2,13,46\nU047,2027-02-08,showcase,3,8,48\nU048,2027-02-08,showcase,4,9,50\nU049,2027-02-08,showcase,5,10,52\nU050,2027-02-08,showcase,6,11,\nU051,2027-02-08,showcase,2,12,\nU052,2027-02-08,showcase,3,13,\nU053,2027-02-08,showcase,4,8,\nU054,2027-02-08,showcase,5,33,\nU055,2027-02-08,showcase,6,34,\nU056,2027-02-08,showcase,2,,\nU057,2027-02-08,showcase,3,,\nU058,2027-02-08,showcase,4,,\nU059,2027-02-08,showcase,5,,\nU060,2027-02-08,showcase,,,\nU061,2027-02-08,showcase,,,\nU062,2027-02-08,showcase,,,\nU063,2027-02-08,showcase,,,80\nU064,2027-02-08,showcase,,,82\nU065,2027-02-08,showcase,,,84\nU066,2027-02-08,social,2,8,36\nU067,2027-02-08,social,3,9,38\nU068,2027-02-08,social,4,10,40\nU069,2027-02-08,social,5,11,42\nU070,2027-02-08,social,6,12,\nU071,2027-02-08,social,2,13,\nU072,2027-02-08,social,3,31,\nU073,2027-02-08,social,4,32,\nU074,2027-02-08,social,5,,\nU075,2027-02-08,social,6,,\nU076,2027-02-08,social,,,\nU077,2027-02-08,social,,,\nU078,2027-02-08,social,,,60\nU079,2027-02-08,social,,,62\nU080,2027-02-08,social,,,64\nU081,2027-02-15,showcase,2,8,36\nU082,2027-02-15,showcase,3,9,38\nU083,2027-02-15,showcase,4,10,40\nU084,2027-02-15,showcase,5,11,42\nU085,2027-02-15,showcase,6,12,\nU086,2027-02-15,showcase,2,13,\nU087,2027-02-15,showcase,3,8,\nU088,2027-02-15,showcase,4,9,\nU089,2027-02-15,showcase,5,10,\nU090,2027-02-15,showcase,6,11,\nU091,2027-02-15,showcase,2,30,\nU092,2027-02-15,showcase,3,31,\nU093,2027-02-15,showcase,4,32,\nU094,2027-02-15,showcase,5,,\nU095,2027-02-15,showcase,6,,\nU096,2027-02-15,showcase,2,,\nU097,2027-02-15,showcase,3,,\nU098,2027-02-15,showcase,,,\nU099,2027-02-15,showcase,,,\nU100,2027-02-15,showcase,,,74\nU101,2027-02-15,showcase,,,76\nU102,2027-02-15,showcase,,,78\nU103,2027-02-15,showcase,,,80\nU104,2027-02-15,showcase,,,82\nU105,2027-02-15,showcase,,,84\nU106,2027-02-15,social,2,8,\nU107,2027-02-15,social,3,9,\nU108,2027-02-15,social,4,10,\nU109,2027-02-15,social,5,11,\nU110,2027-02-15,social,6,12,\nU111,2027-02-15,social,2,30,\nU112,2027-02-15,social,3,,\nU113,2027-02-15,social,4,,\nU114,2027-02-15,social,5,,\nU115,2027-02-15,social,,,54\nU116,2027-02-15,social,,,56\nU117,2027-02-15,social,,,58\nU118,2027-02-15,social,,,60\nU119,2027-02-15,social,,,62\nU120,2027-02-15,social,,,64\nU121,2027-02-22,showcase,2,8,\nU122,2027-02-22,showcase,3,9,\nU123,2027-02-22,showcase,4,10,\nU124,2027-02-22,showcase,5,11,\nU125,2027-02-22,showcase,6,12,\nU126,2027-02-22,showcase,2,13,\nU127,2027-02-22,showcase,3,8,\nU128,2027-02-22,showcase,4,9,\nU129,2027-02-22,showcase,5,33,\nU130,2027-02-22,showcase,6,34,\nU131,2027-02-22,showcase,2,30,\nU132,2027-02-22,showcase,3,31,\nU133,2027-02-22,showcase,4,,\nU134,2027-02-22,showcase,5,,\nU135,2027-02-22,showcase,6,,\nU136,2027-02-22,showcase,2,,\nU137,2027-02-22,showcase,,,68\nU138,2027-02-22,showcase,,,70\nU139,2027-02-22,showcase,,,72\nU140,2027-02-22,showcase,,,74\nU141,2027-02-22,showcase,,,76\nU142,2027-02-22,showcase,,,78\nU143,2027-02-22,showcase,,,80\nU144,2027-02-22,showcase,,,82\nU145,2027-02-22,showcase,,,84\nU146,2027-02-22,social,2,8,\nU147,2027-02-22,social,3,9,\nU148,2027-02-22,social,4,10,\nU149,2027-02-22,social,5,11,\nU150,2027-02-22,social,6,34,\nU151,2027-02-22,social,2,30,\nU152,2027-02-22,social,3,,48\nU153,2027-02-22,social,4,,50\nU154,2027-02-22,social,,,52\nU155,2027-02-22,social,,,54\nU156,2027-02-22,social,,,56\nU157,2027-02-22,social,,,\nU158,2027-02-22,social,,,\nU159,2027-02-22,social,,,\nU160,2027-02-22,social,,,\n", "week11_channel_lookup.csv": "channel,channel_label\nshowcase,Showcase event\nsocial,Social campaign\n"}}</script><script>function makePdf(title, blocks, mathAssets = {}, lecture = false) {
+  const clean = value => String(value).replaceAll("≥", ">=").replaceAll("÷", "/").replaceAll("×", "x").replaceAll("—", "-").replace(/[^ -~]/g, "?");
+  const pages = [], images = new Map();
+  let stream = "", y;
+  function line(value, size, bold, x = 48) {
+    const escaped = clean(value).replace(/[\\()]/g, "\\$&");
+    stream += "BT /" + (bold ? "F2" : "F1") + " " + size + " Tf 1 0 0 1 " + x + " " + y + " Tm (" + escaped + ") Tj ET\n";
+  }
+  function nextPage() {
+    if (stream) pages.push(stream);
+    stream = "";
+    y = 785;
+    line(title, 18, true);
+    y -= 30;
+  }
+  function wrap(value, limit) {
+    const lines = [];
+    let current = "";
+    for (const word of clean(value).split(/\s+/)) {
+      if (current && current.length + word.length + 1 > limit) {
+        lines.push(current); current = "";
+      }
+      current += (current ? " " : "") + word;
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+  const regularWidths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const boldWidths = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  function measure(text,size,bold) {
+    const widths=bold ? boldWidths : regularWidths;
+    return [...clean(text)].reduce((total,char)=>total+widths[char.charCodeAt(0)-32]*size/1000,0);
+  }
+  function equation(key, inline, maxWidth = 499) {
+    const image = mathAssets[key];
+    if (!image) throw new Error("Missing typeset equation: "+key);
+    const scale = Math.min(1,maxWidth/image.width,(inline ? 60 : 140)/image.height);
+    if (!images.has(key)) images.set(key,{...image,name:"M"+images.size});
+    return {name:images.get(key).name,width:image.width*scale,height:image.height*scale,depth:image.depth*scale};
+  }
+  function imageLine(image,x,baseline) {
+    const nums=[image.width,0,0,image.height,x,baseline-image.depth].map(n=>Number(n.toFixed(3)));
+    stream += "q "+nums.join(" ")+" cm /"+image.name+" Do Q\n";
+  }
+  function mixedLines(value,bold,style) {
+    const {x,maxWidth,leading,size}=style;
+    const tokens = value.split(/(\\\([\s\S]+?\\\))/g).flatMap((part,index) =>
+      index%2 ? [{image:equation("I:"+part.slice(2,-2),true,maxWidth)}] :
+      (part.match(/\s+|\S+/g) || []).map(text=>({text:/^\s+$/.test(text) ? " " : text})));
+    const lines=[];
+    let row=[], width=0;
+    for (const token of tokens) {
+      token.width=token.image ? token.image.width : measure(token.text,size,bold);
+      if (width+token.width>maxWidth && row.length) { lines.push(row); row=[]; width=0; }
+      if (!row.length && token.text===" ") continue;
+      row.push(token); width+=token.width;
+    }
+    if (row.length) lines.push(row);
+    return lines.map(parts=>{
+      const above=Math.max(lecture ? size+1 : 11,...parts.map(p=>p.image ? p.image.height-p.image.depth : 0));
+      const below=Math.max(4,...parts.map(p=>p.image?.depth || 0));
+      return {height:Math.max(leading,above+below),draw(top){
+        y=top-above;
+        let cursor=x;
+        for (const part of parts) {
+          if (part.image) imageLine(part.image,cursor,y);
+          else if (part.text!==" ") line(part.text,size,bold,cursor);
+          cursor+=part.width;
+        }
+      }};
+    });
+  }
+  function layout(item, box) {
+    const x=box ? 62 : 48;
+    const maxWidth=box ? 471 : 499;
+    const leading=lecture ? 17 : 15;
+    const {bold=false}=item;
+    const size=item.heading && lecture ? 13 : bold ? 11 : 10;
+    const padding=lecture ? item.before || 0 : 0;
+    let rows;
+    if (item.tex) {
+      const img=equation("D:"+item.tex,false,maxWidth);
+      rows=[{height:img.height+(lecture ? 12 : 9),draw(top){imageLine(img,x,top-img.height+img.depth-3)}}];
+    } else if (lecture || /\\\([\s\S]+?\\\)/.test(item.text)) {
+      rows=mixedLines(item.text,bold,{x,maxWidth,leading,size});
+    } else {
+      rows=wrap(item.text,bold ? 72 : 83).map(value=>({height:15,draw(top){y=top-11;line(value,size,bold,x)}}));
+    }
+    if (padding) rows.unshift({height:padding,draw(){}});
+    return rows;
+  }
+  const boxColors={
+    concept:"0.68 0.75 0.84",
+    exercise:"0.57 0.72 0.86",
+    memo:"0.63 0.73 0.68"
+  };
+  nextPage();
+  for (const block of blocks) {
+    const box=lecture && boxColors[block.kind];
+    const items=Array.isArray(block) ? block : block.items;
+    let rows=items.flatMap(item=>layout(item,box));
+    const rowHeight=()=>rows.reduce((sum,row)=>sum+row.height,0);
+    const usable=695;
+    if (box && rowHeight()+24<=usable) {
+      const height=rowHeight()+24;
+      if (y-height<57) nextPage();
+      stream+="q "+box+" RG 1 1 1 rg 0.8 w 48 "+(y-height)+" 499 "+height+" re B Q\n";
+      let top=y-12;
+      for (const row of rows) {
+        row.draw(top);
+        top-=row.height;
+      }
+      y=top-12-15;
+      continue;
+    }
+    if (box) rows=items.flatMap(item=>layout(item,false));
+    const height=rowHeight();
+    if (height<=usable && y-height<57 && y<750) nextPage();
+    for (const row of rows) {
+      if (y-row.height<57) nextPage();
+      const top=y;
+      row.draw(top);
+      y=top-row.height;
+    }
+    y-=lecture ? 13 : 10;
+  }
+  pages.push(stream);
+  const objects = ["<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Count " + pages.length + " /Kids [" + pages.map((_,i) => 5+i*2+" 0 R").join(" ") + "] >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+  const imageObjects = [...images.values()].map((image,i)=>({image,ref:5+pages.length*2+i}));
+  const resources=imageObjects.map(({image,ref})=>"/"+image.name+" "+ref+" 0 R").join(" ");
+  pages.forEach((page,i) => {
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << "+resources+" >> >> /Contents " + (6+i*2) + " 0 R >>");
+    objects.push("<< /Length " + page.length + " >>\nstream\n" + page + "endstream");
+  });
+  for (const {image} of imageObjects) {
+    const data = Array.from(atob(image.jpeg),c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+">";
+    objects.push("<< /Type /XObject /Subtype /Image /Width "+image.pixelWidth+" /Height "+image.pixelHeight+
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length "+data.length+
+      " >>\nstream\n"+data+"\nendstream");
+  }
+  let file = "%PDF-1.4\n";
+  const offsets = objects.map((obj,i) => {
+    const offset = file.length;
+    file += (i+1) + " 0 obj\n" + obj + "\nendobj\n";
+    return offset;
+  });
+  return file + "xref\n0 " + (objects.length+1) + "\n0000000000 65535 f \n" +
+    offsets.map(n => String(n).padStart(10,"0") + " 00000 n \n").join("") +
+    "trailer\n<< /Size " + (objects.length+1) + " /Root 1 0 R >>\nstartxref\n" + file.length + "\n%%EOF\n";
+}
+
+
+const byId = id => document.getElementById(id);
+const {questions, files} = JSON.parse(byId('week-data').textContent);
+document.querySelectorAll('[data-download]').forEach(button => {
+  button.addEventListener('click', () => {
+    const name = button.dataset.download;
+    const extension = name.split('.').pop();
+    const binaries = {
+      xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      sqlite:'application/vnd.sqlite3',
+    };
+    if (Object.hasOwn(binaries, extension)) {
+      download(Uint8Array.from(atob(files[name]), char => char.charCodeAt(0)), binaries[extension], name);
+      return;
+    }
+    const type = name.endsWith('.csv') ? 'text/csv' : name.endsWith('.sql') ? 'text/plain' : 'application/json';
+    download(files[name], type + ';charset=utf-8', name);
+  });
+});
+const apiCode = byId('api-code');
+if (apiCode) {
+  apiCode.addEventListener('change', () => {
+    document.querySelectorAll('[data-api-case]').forEach(panel => {
+      panel.hidden = panel.dataset.apiCase !== apiCode.value;
+    });
+  });
+}
+const group = byId('metric-group');
+if (group) {
+  const windowSelect = byId('metric-window');
+  function updateMetrics() {
+    const wanted = group.value + '-' + windowSelect.value;
+    document.querySelectorAll('[data-metric-case]').forEach(panel => {
+      panel.hidden = panel.dataset.metricCase !== wanted;
+    });
+  }
+  [group, windowSelect].forEach(select => select.addEventListener('change', updateMetrics));
+  updateMetrics();
+}
+document.querySelectorAll('[role=tablist]').forEach(list=>{
+  const tabs=[...list.querySelectorAll('[role=tab]')];
+  function openTab(tab,focus=false){
+    tabs.forEach(button=>{
+      const active=button===tab;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-selected',active);
+      button.tabIndex=active?0:-1;
+      byId(button.getAttribute('aria-controls')).hidden=!active;
+    });
+    if(focus)tab.focus();
+  }
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>openTab(tab));
+    tab.addEventListener('keydown',event=>{
+      const positions={ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1};
+      if(!(event.key in positions))return;
+      event.preventDefault();
+      openTab(tabs[positions[event.key]],true);
+    });
+  });
+});
+function download(data, mime, name) {
+  const url = URL.createObjectURL(new Blob([data],{type:mime}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+let quizItems;
+let attempt;
+function startQuiz() {
+  attempt = null;
+  quizItems = shuffle(questions).map(question => ({...question,choices:shuffle(question.choices)}));
+  const container = byId('questions');
+  container.replaceChildren();
+  quizItems.forEach((question, index) => {
+    const field = document.createElement('fieldset');
+    const title = document.createElement('legend');
+    title.textContent = (index + 1) + '. ' + question.prompt;
+    field.append(title);
+    question.choices.forEach((choice, choiceIndex) => {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = question.id;
+      radio.value = choiceIndex;
+      const text = document.createElement('span');
+      text.textContent = choice.text;
+      label.append(radio,text);
+      field.append(label);
+    });
+    container.append(field);
+  });
+  byId('quiz-status').textContent = '';
+  byId('quiz-review').hidden = true;
+  byId('quiz-form').hidden = false;
+}
+startQuiz();
+byId('quiz-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const id = byId('student-id').value.trim();
+  const selections = new FormData(event.currentTarget);
+  if (quizItems.some(question => !selections.has(question.id))) {
+    byId('quiz-status').textContent = 'Answer all six questions before checking your results.';
+    return;
+  }
+  if (!/^[0-9]{1,24}$/.test(id)) {
+    byId('quiz-status').textContent = 'Enter your numeric Student ID before checking your results.';
+    byId('student-id').focus();
+    return;
+  }
+  const result = quizItems.map(question => ({question,choice:question.choices[Number(selections.get(question.id))]}));
+  const score = result.filter(entry => entry.choice.correct).length;
+  const timestamp = new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'
+  }).format(new Date()) + ' ICT (UTC+7)';
+  attempt = {id,result,score,timestamp};
+  byId('score').textContent = 'Quiz results: ' + score + ' / ' + result.length;
+  byId('receipt-meta').textContent = '5602107 · Week 11 · Student ID ' + id + ' · ' + timestamp;
+  const review = byId('review-list');
+  review.replaceChildren();
+  for (const {question,choice} of result) {
+    const item = document.createElement('li');
+    const prompt = document.createElement('strong');
+    prompt.textContent = question.prompt;
+    const feedback = document.createElement('p');
+    feedback.textContent = (choice.correct ? 'Correct. ' : 'Incorrect. ') + 'Your answer: ' + choice.text + ' ' + question.reason;
+    item.append(prompt,feedback);
+    review.append(item);
+  }
+  byId('quiz-form').hidden = true;
+  byId('quiz-review').hidden = false;
+  byId('score').focus();
+});
+byId('try-again').addEventListener('click', () => {
+  startQuiz();
+  byId('questions').querySelector('input').focus();
+});
+byId('save-pdf').addEventListener('click', () => {
+  if (!attempt) return;
+  const blocks = [
+    {text:'5602107 Week 11 | Student ID: ' + attempt.id,bold:true},
+    {text:'Completed: ' + attempt.timestamp},
+    {text:'Score: ' + attempt.score + ' / ' + attempt.result.length,bold:true},
+    ...attempt.result.flatMap(({question,choice}, index) => [
+      {text:(index + 1) + '. ' + question.prompt,bold:true,before:4},
+      ...question.choices.map((option, number) => ({text:String.fromCharCode(65+number) + '. ' + option.text})),
+      {text:'Selected: ' + choice.text + ' | ' + (choice.correct ? 'Correct' : 'Incorrect')},
+      {text:question.reason}
+    ])
+  ];
+  download(makePdf('Week 11 Quiz Results',[blocks]),'application/pdf','5602107_WEEK_11_' + attempt.id + '_Receipt.pdf');
+});
+
+</script></body></html>
